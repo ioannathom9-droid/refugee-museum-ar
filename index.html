@@ -248,11 +248,12 @@
     <div id="scanReticle"></div>
     <div id="scanText">Στρέψτε την κάμερα σε ένα από τα<br>7 οπτικά σχέδια της εφαρμογής</div>
 
-    <!-- Σταθερό 2D Overlay Βίντεο (Γάμος, Παππούς, Πούλος) -->
+    <!-- Σταθερό 2D Overlay Βίντεο (Γάμος, Παππούς, Πούλος, Ραπτομηχανή) -->
     <div id="videoOverlayContainer">
       <video id="videoGamos" src="gamos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPappous" src="pappous.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPoulos" src="poulos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
+      <video id="videoRaptomixani" src="raptomixani.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
     </div>
 
     <!-- Μεγάλο Κεντρικό Μήνυμα -->
@@ -316,7 +317,7 @@
       <a-entity mindar-image-target="targetIndex: 3" id="target-pappous"></a-entity>
       <a-entity mindar-image-target="targetIndex: 4" id="target-poulos"></a-entity>
       <a-entity mindar-image-target="targetIndex: 5"></a-entity>
-      <a-entity mindar-image-target="targetIndex: 6"></a-entity>
+      <a-entity mindar-image-target="targetIndex: 6" id="target-raptomixani"></a-entity>
     </a-scene>
 
     <script>
@@ -337,7 +338,8 @@
       const allOverlayVideos = [
         document.querySelector('#videoGamos'),
         document.querySelector('#videoPappous'),
-        document.querySelector('#videoPoulos')
+        document.querySelector('#videoPoulos'),
+        document.querySelector('#videoRaptomixani')
       ];
 
       const targetGamos = document.querySelector('#target-gamos');
@@ -348,6 +350,9 @@
 
       const targetPappous = document.querySelector('#target-pappous');
       const videoPappous = document.querySelector('#videoPappous');
+
+      const targetRaptomixani = document.querySelector('#target-raptomixani');
+      const videoRaptomixani = document.querySelector('#videoRaptomixani');
 
       const visitedCountEl = document.getElementById('visitedCount');
       let visitedTotal = 0;
@@ -449,6 +454,14 @@
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
         show2DVideo(videoPoulos);
+      }
+
+      function updateRaptomixaniState() {
+        if (activeVideo !== videoRaptomixani || videoRaptomixani.ended) return;
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+        bottomContainer.style.display = 'flex';
+        show2DVideo(videoRaptomixani);
       }
 
       // Χρονικός έλεγχος για τον Παππού (2D)
@@ -553,6 +566,28 @@
 
       targetPappous.addEventListener('targetLost', () => {});
 
+      // Ραπτομηχανή (2D)
+      targetRaptomixani.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(videoRaptomixani)) return;
+
+        if (activeVideo && activeVideo !== videoRaptomixani) {
+          activeVideo.pause();
+        }
+
+        activeVideo = videoRaptomixani;
+        storyLocked = true;
+        pausePlayBtn.textContent = '❚❚';
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+
+        updateRaptomixaniState();
+        ensureVideoLoadedAndPlay(activeVideo);
+        markExhibitAsVisited(6);
+      });
+
+      targetRaptomixani.addEventListener('targetLost', () => {});
+
       function markExhibitAsVisited(index) {
         const boxItem = document.getElementById(`box-${index}`);
         if (boxItem && !boxItem.classList.contains('visited')) {
@@ -577,6 +612,12 @@
       videoPappous.addEventListener('ended', () => {
         if (activeVideo === videoPappous) {
           returnToScanState(videoPappous);
+        }
+      });
+
+      videoRaptomixani.addEventListener('ended', () => {
+        if (activeVideo === videoRaptomixani) {
+          returnToScanState(videoRaptomixani);
         }
       });
     </script>
