@@ -253,7 +253,7 @@
       <video id="videoGamos" src="gamos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPappous" src="pappous.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPoulos" src="poulos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
-      <video id="videoRaptomixani" src="raptomixani.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
+      <video id="videoRaptomixani" src="raptomixani.mp4" preload="auto" crossorigin="anonymous" playsinline webkit-playsinline></video>
     </div>
 
     <!-- Μεγάλο Κεντρικό Μήνυμα -->
@@ -360,10 +360,15 @@
       let storyLocked = false;
 
       function ensureVideoLoadedAndPlay(videoEl) {
-        if (videoEl.readyState === 0) {
+        if (videoEl.readyState < 2) {
           videoEl.load();
         }
-        videoEl.play().catch(e => console.log(e));
+        const playPromise = videoEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(err => {
+            console.warn('Video play error:', videoEl.id, err);
+          });
+        }
       }
 
       function canAcceptNewTarget(videoEl) {
@@ -495,6 +500,11 @@
         welcomeScreen.style.display = 'none';
         scanReticle.style.display = 'block';
         scanText.style.display = 'block';
+
+        // Προφόρτωση της ραπτομηχανής με το πάτημα έναρξης (μέσα σε user gesture)
+        if (videoRaptomixani.readyState === 0) {
+          videoRaptomixani.load();
+        }
 
         if (sceneEl.systems['mindar-image-system']) {
           sceneEl.systems['mindar-image-system'].start();
