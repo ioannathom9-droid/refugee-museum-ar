@@ -384,9 +384,9 @@
       <div style="height: 10px;"></div>
     </div>
 
-    <!-- Σκηνή AR: maxTrack: 1 ώστε να μην ανοίγει ποτέ δεύτερο target ταυτόχρονα -->
+    <!-- Σκηνή AR -->
     <a-scene 
-      mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; filterMinCF: 0.0005; filterBeta: 0.01;" 
+      mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; filterMinCF: 0.001; filterBeta: 0.01;" 
       color-space="sRGB" renderer="colorManagement: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -455,13 +455,13 @@
       const visitedCountEl = document.getElementById('visitedCount');
       let visitedTotal = 0;
       let activeMedia = null;
-      let pendingTimer = null;
-      let currentlyVisibleTargetId = null;
+      let activeStartedAt = 0;
+      let neaZoiTimer = null;
 
-      function clearPending() {
-        if (pendingTimer) {
-          clearTimeout(pendingTimer);
-          pendingTimer = null;
+      function clearNeaZoiTimer() {
+        if (neaZoiTimer) {
+          clearTimeout(neaZoiTimer);
+          neaZoiTimer = null;
         }
       }
 
@@ -500,7 +500,7 @@
       }
 
       function returnToScanState(finishedMedia) {
-        clearPending();
+        clearNeaZoiTimer();
         if (finishedMedia) {
           finishedMedia.pause();
           finishedMedia.currentTime = 0;
@@ -520,28 +520,24 @@
         pausePlayBtn.textContent = '❚❚';
 
         activeMedia = null;
+        activeStartedAt = 0;
 
         scanReticle.style.display = 'block';
         scanText.style.display = 'block';
       }
 
-      // Ειδικός χειρισμός για τη Νέα Ζωή (MP3): δεν ανοίγει κάρτα ούτε ξεκινάει ήχο
-      // παρά μόνο αν παραμείνει σταθερά ενεργή για 650ms χωρίς να έρθει άλλο target
+      // Η Νέα Ζωή περιμένει 900ms πριν ανοίξει κάρτα ή ξεκινήσει MP3
       function scheduleNeaZoi() {
-        currentlyVisibleTargetId = 'target-neazoi';
+        if (activeMedia && !activeMedia.ended) return;
+        clearNeaZoiTimer();
 
-        if (activeMedia && !activeMedia.ended) {
-          return;
-        }
-
-        clearPending();
-        pendingTimer = setTimeout(() => {
-          pendingTimer = null;
-          if (currentlyVisibleTargetId !== 'target-neazoi') return;
+        neaZoiTimer = setTimeout(() => {
+          neaZoiTimer = null;
           if (activeMedia && !activeMedia.ended) return;
 
           stopOtherMedia(audioNeaZoi);
           activeMedia = audioNeaZoi;
+          activeStartedAt = Date.now();
 
           hideAllOverlayVideos();
           videoOverlayContainer.style.display = 'none';
@@ -556,24 +552,25 @@
 
           ensureMediaLoadedAndPlay(audioNeaZoi);
           markExhibitAsVisited(0);
-        }, 650);
+        }, 900);
       }
 
-      // Ενεργοποίηση βίντεο εκθέματος: ακυρώνει τυχόν εκκρεμή Νέα Ζωή πριν καν εμφανιστεί
-      function handleVideoTargetDetected(targetId, videoEl, boxIndex, updateStateFn) {
-        currentlyVisibleTargetId = targetId;
-        clearPending();
+      // Τα βίντεο ακυρώνουν πάντα την εκκρεμή Νέα Ζωή, και αν η Νέα Ζωή μόλις άνοιξε (<1.8s), την αντικαθιστούν αυτόματα
+      function handleVideoTargetDetected(videoEl, boxIndex, updateStateFn) {
+        clearNeaZoiTimer();
 
         if (activeMedia === videoEl && !videoEl.ended) {
           return;
         }
 
-        if (activeMedia && !activeMedia.ended) {
+        const neaZoiJustOpened = (activeMedia === audioNeaZoi) && ((Date.now() - activeStartedAt) < 1800);
+        if (activeMedia && !activeMedia.ended && !neaZoiJustOpened) {
           return;
         }
 
         stopOtherMedia(videoEl);
         activeMedia = videoEl;
+        activeStartedAt = Date.now();
 
         scanReticle.style.display = 'none';
         scanText.style.display = 'none';
@@ -583,13 +580,6 @@
         updateStateFn();
         ensureMediaLoadedAndPlay(videoEl);
         markExhibitAsVisited(boxIndex);
-      }
-
-      function handleTargetLost(targetId) {
-        if (currentlyVisibleTargetId === targetId) {
-          currentlyVisibleTargetId = null;
-          clearPending();
-        }
       }
 
       function updateGamosState() {
@@ -633,131 +623,4 @@
           infoCard.style.display = 'none';
           bottomContainer.style.display = 'flex';
           equalizerBar.style.display = 'none';
-          show2DVideo(videoPappous);
-        }
-      }
-
-      function updatePoulosState() {
-        if (activeMedia !== videoPoulos || videoPoulos.ended) return;
-        infoCard.style.display = 'none';
-        equalizerBar.style.display = 'none';
-        bottomContainer.style.display = 'flex';
-        show2DVideo(videoPoulos);
-      }
-
-      function updateFiliaState() {
-        if (activeMedia !== videoFilia || videoFilia.ended) return;
-        const currentTime = videoFilia.currentTime;
-
-        if (currentTime >= 81) {
-          hideAllOverlayVideos();
-          videoOverlayContainer.style.display = 'none';
-          audioStoryCard.style.display = 'none';
-          infoCard.style.display = 'none';
-          equalizerBar.style.display = 'flex';
-          bottomContainer.style.display = 'flex';
-        } else {
-          equalizerBar.style.display = 'none';
-          infoCard.style.display = 'none';
-          bottomContainer.style.display = 'flex';
-          show2DVideo(videoFilia);
-        }
-      }
-
-      function updateRaptomixaniState() {
-        if (activeMedia !== videoRaptomixani || videoRaptomixani.ended) return;
-        infoCard.style.display = 'none';
-        equalizerBar.style.display = 'none';
-        bottomContainer.style.display = 'flex';
-        show2DVideo(videoRaptomixani);
-      }
-
-      videoPappous.addEventListener('timeupdate', updatePappousState);
-      videoGamos.addEventListener('timeupdate', updateGamosState);
-      videoFilia.addEventListener('timeupdate', updateFiliaState);
-
-      pausePlayBtn.addEventListener('click', () => {
-        if (!activeMedia) return;
-        if (activeMedia.paused) {
-          ensureMediaLoadedAndPlay(activeMedia);
-          pausePlayBtn.textContent = '❚❚';
-        } else {
-          activeMedia.pause();
-          pausePlayBtn.textContent = '▶';
-        }
-      });
-
-      closeActiveBtn.addEventListener('click', () => {
-        returnToScanState(activeMedia);
-      });
-
-      bottomTray.addEventListener('click', () => { exhibitsModal.style.display = 'flex'; });
-      modalCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); exhibitsModal.style.display = 'none'; });
-
-      startBtn.addEventListener('click', () => {
-        welcomeScreen.style.display = 'none';
-        scanReticle.style.display = 'block';
-        scanText.style.display = 'block';
-
-        if (videoRaptomixani.readyState === 0) {
-          videoRaptomixani.load();
-        }
-
-        if (sceneEl.systems['mindar-image-system']) {
-          sceneEl.systems['mindar-image-system'].start();
-        }
-      });
-
-      // 0: Νέα Ζωή
-      targetNeaZoi.addEventListener('targetFound', scheduleNeaZoi);
-      targetNeaZoi.addEventListener('targetLost', () => handleTargetLost('target-neazoi'));
-
-      // 1: Γάμος
-      targetGamos.addEventListener('targetFound', () => {
-        handleVideoTargetDetected('target-gamos', videoGamos, 1, updateGamosState);
-      });
-      targetGamos.addEventListener('targetLost', () => handleTargetLost('target-gamos'));
-
-      // 3: Παππούς
-      targetPappous.addEventListener('targetFound', () => {
-        handleVideoTargetDetected('target-pappous', videoPappous, 3, updatePappousState);
-      });
-      targetPappous.addEventListener('targetLost', () => handleTargetLost('target-pappous'));
-
-      // 4: Πούλος
-      targetPoulos.addEventListener('targetFound', () => {
-        handleVideoTargetDetected('target-poulos', videoPoulos, 4, updatePoulosState);
-      });
-      targetPoulos.addEventListener('targetLost', () => handleTargetLost('target-poulos'));
-
-      // 5: Φιλία
-      targetFilia.addEventListener('targetFound', () => {
-        handleVideoTargetDetected('target-filia', videoFilia, 5, updateFiliaState);
-      });
-      targetFilia.addEventListener('targetLost', () => handleTargetLost('target-filia'));
-
-      // 6: Ραπτομηχανή
-      targetRaptomixani.addEventListener('targetFound', () => {
-        handleVideoTargetDetected('target-raptomixani', videoRaptomixani, 6, updateRaptomixaniState);
-      });
-      targetRaptomixani.addEventListener('targetLost', () => handleTargetLost('target-raptomixani'));
-
-      function markExhibitAsVisited(index) {
-        const boxItem = document.getElementById(`box-${index}`);
-        if (boxItem && !boxItem.classList.contains('visited')) {
-          boxItem.classList.add('visited');
-          visitedTotal++;
-          visitedCountEl.textContent = visitedTotal;
-        }
-      }
-
-      allMediaElements.forEach(mediaEl => {
-        mediaEl.addEventListener('ended', () => {
-          if (activeMedia === mediaEl) {
-            returnToScanState(mediaEl);
-          }
-        });
-      });
-    </script>
-  </body>
-</html>
+          show2DVideo
