@@ -446,3 +446,376 @@
       const visitedCountEl = document.getElementById('visitedCount');
       let visitedTotal = 0;
       let activeMedia = null;
+      let storyLocked = false;
+
+      function ensureMediaLoadedAndPlay(mediaEl) {
+        if (mediaEl.readyState < 2) {
+          mediaEl.load();
+        }
+        const playPromise = mediaEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(err => {
+            console.warn('Media play error:', mediaEl.id, err);
+          });
+        }
+      }
+
+      function canAcceptNewTarget(mediaEl) {
+        if (!activeMedia) return true;
+        if (activeMedia === mediaEl) return true;
+        if (activeMedia.ended || !storyLocked) return true;
+        return false;
+      }
+
+      function hideAllOverlayVideos() {
+        allOverlayVideos.forEach(vid => {
+          vid.style.display = 'none';
+        });
+      }
+
+      function show2DVideo(videoEl) {
+        audioStoryCard.style.display = 'none';
+        hideAllOverlayVideos();
+        videoEl.style.display = 'block';
+        videoOverlayContainer.style.display = 'block';
+      }
+
+      function returnToScanState(finishedMedia) {
+        if (finishedMedia) {
+          finishedMedia.pause();
+          finishedMedia.currentTime = 0;
+        }
+
+        hideAllOverlayVideos();
+        videoOverlayContainer.style.display = 'none';
+        audioStoryCard.style.display = 'none';
+
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+        bottomContainer.style.display = 'none';
+        pausePlayBtn.textContent = '❚❚';
+
+        activeMedia = null;
+        storyLocked = false;
+
+        scanReticle.style.display = 'block';
+        scanText.style.display = 'block';
+      }
+
+      function updateGamosState() {
+        if (activeMedia !== videoGamos || videoGamos.ended) return;
+        const currentTime = videoGamos.currentTime;
+
+        if (currentTime >= 73) {
+          hideAllOverlayVideos();
+          videoOverlayContainer.style.display = 'none';
+          audioStoryCard.style.display = 'none';
+          equalizerBar.style.display = 'flex';
+          bottomContainer.style.display = 'flex';
+          infoCard.style.display = 'none';
+        } else {
+          equalizerBar.style.display = 'none';
+          infoCard.style.display = 'none';
+          bottomContainer.style.display = 'flex';
+          show2DVideo(videoGamos);
+        }
+      }
+
+      function updatePappousState() {
+        if (activeMedia !== videoPappous || videoPappous.ended) return;
+        const currentTime = videoPappous.currentTime;
+
+        if (currentTime >= 53 && currentTime < 60) {
+          hideAllOverlayVideos();
+          videoOverlayContainer.style.display = 'none';
+          audioStoryCard.style.display = 'none';
+          infoCard.style.display = 'block';
+          bottomContainer.style.display = 'none';
+          equalizerBar.style.display = 'none';
+        } else if (currentTime >= 60) {
+          hideAllOverlayVideos();
+          videoOverlayContainer.style.display = 'none';
+          audioStoryCard.style.display = 'none';
+          infoCard.style.display = 'none';
+          bottomContainer.style.display = 'flex';
+          equalizerBar.style.display = 'flex';
+        } else {
+          infoCard.style.display = 'none';
+          bottomContainer.style.display = 'flex';
+          equalizerBar.style.display = 'none';
+          show2DVideo(videoPappous);
+        }
+      }
+
+      function updatePoulosState() {
+        if (activeMedia !== videoPoulos || videoPoulos.ended) return;
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+        bottomContainer.style.display = 'flex';
+        show2DVideo(videoPoulos);
+      }
+
+      function updateFiliaState() {
+        if (activeMedia !== videoFilia || videoFilia.ended) return;
+        const currentTime = videoFilia.currentTime;
+
+        // 01:21 = 81 δευτερόλεπτα
+        if (currentTime >= 81) {
+          hideAllOverlayVideos();
+          videoOverlayContainer.style.display = 'none';
+          audioStoryCard.style.display = 'none';
+          infoCard.style.display = 'none';
+          equalizerBar.style.display = 'flex';
+          bottomContainer.style.display = 'flex';
+        } else {
+          equalizerBar.style.display = 'none';
+          infoCard.style.display = 'none';
+          bottomContainer.style.display = 'flex';
+          show2DVideo(videoFilia);
+        }
+      }
+
+      function updateRaptomixaniState() {
+        if (activeMedia !== videoRaptomixani || videoRaptomixani.ended) return;
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+        bottomContainer.style.display = 'flex';
+        show2DVideo(videoRaptomixani);
+      }
+
+      // Χρονικός έλεγχος για τον Παππού (2D)
+      videoPappous.addEventListener('timeupdate', () => {
+        updatePappousState();
+      });
+
+      // Χρονικός έλεγχος για τον Γάμο (2D)
+      videoGamos.addEventListener('timeupdate', () => {
+        updateGamosState();
+      });
+
+      // Χρονικός έλεγχος για τη Φιλία (2D -> Equalizer στο 01:21 / 81s)
+      videoFilia.addEventListener('timeupdate', () => {
+        updateFiliaState();
+      });
+
+      // Λειτουργία Pause / Play (με σύμβολα ❚❚ και ▶)
+      pausePlayBtn.addEventListener('click', () => {
+        if (!activeMedia) return;
+        if (activeMedia.paused) {
+          ensureMediaLoadedAndPlay(activeMedia);
+          pausePlayBtn.textContent = '❚❚';
+          storyLocked = true;
+        } else {
+          activeMedia.pause();
+          pausePlayBtn.textContent = '▶';
+          storyLocked = false;
+        }
+      });
+
+      // Προσωρινό κουμπί ελέγχου: κλείνει το τρέχον σημείο ενεργοποίησης και επιστρέφει στη σάρωση
+      closeActiveBtn.addEventListener('click', () => {
+        returnToScanState(activeMedia);
+      });
+
+      bottomTray.addEventListener('click', () => { exhibitsModal.style.display = 'flex'; });
+      modalCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); exhibitsModal.style.display = 'none'; });
+
+      startBtn.addEventListener('click', () => {
+        welcomeScreen.style.display = 'none';
+        scanReticle.style.display = 'block';
+        scanText.style.display = 'block';
+
+        // Προφόρτωση της ραπτομηχανής με το πάτημα έναρξης (μέσα σε user gesture)
+        if (videoRaptomixani.readyState === 0) {
+          videoRaptomixani.load();
+        }
+
+        if (sceneEl.systems['mindar-image-system']) {
+          sceneEl.systems['mindar-image-system'].start();
+        }
+      });
+
+      // Η Νέα Ζωή (Ηχητικό)
+      targetNeaZoi.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(audioNeaZoi)) return;
+
+        if (activeMedia && activeMedia !== audioNeaZoi) {
+          activeMedia.pause();
+        }
+
+        activeMedia = audioNeaZoi;
+        storyLocked = true;
+
+        hideAllOverlayVideos();
+        videoOverlayContainer.style.display = 'none';
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+        audioStoryCard.style.display = 'flex';
+        bottomContainer.style.display = 'flex';
+        pausePlayBtn.textContent = '❚❚';
+
+        ensureMediaLoadedAndPlay(audioNeaZoi);
+        markExhibitAsVisited(0);
+      });
+
+      targetNeaZoi.addEventListener('targetLost', () => {});
+
+      // Γάμος (2D)
+      targetGamos.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(videoGamos)) return;
+
+        if (activeMedia && activeMedia !== videoGamos) {
+          activeMedia.pause();
+        }
+        activeMedia = videoGamos;
+        storyLocked = true;
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+        pausePlayBtn.textContent = '❚❚';
+
+        updateGamosState();
+        ensureMediaLoadedAndPlay(activeMedia);
+        markExhibitAsVisited(1);
+      });
+
+      targetGamos.addEventListener('targetLost', () => {});
+
+      // Πούλος (2D)
+      targetPoulos.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(videoPoulos)) return;
+
+        if (activeMedia && activeMedia !== videoPoulos) {
+          activeMedia.pause();
+        }
+
+        activeMedia = videoPoulos;
+        storyLocked = true;
+        pausePlayBtn.textContent = '❚❚';
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+
+        updatePoulosState();
+        ensureMediaLoadedAndPlay(activeMedia);
+        markExhibitAsVisited(4);
+      });
+
+      targetPoulos.addEventListener('targetLost', () => {});
+
+      // Παππούς (2D)
+      targetPappous.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(videoPappous)) return;
+
+        if (activeMedia && activeMedia !== videoPappous) {
+          activeMedia.pause();
+        }
+
+        activeMedia = videoPappous;
+        storyLocked = true;
+        pausePlayBtn.textContent = '❚❚';
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+
+        updatePappousState();
+        ensureMediaLoadedAndPlay(activeMedia);
+        markExhibitAsVisited(3);
+      });
+
+      targetPappous.addEventListener('targetLost', () => {});
+
+      // Φιλία (2D -> Equalizer στο 01:21)
+      targetFilia.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(videoFilia)) return;
+
+        if (activeMedia && activeMedia !== videoFilia) {
+          activeMedia.pause();
+        }
+
+        activeMedia = videoFilia;
+        storyLocked = true;
+        pausePlayBtn.textContent = '❚❚';
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+
+        updateFiliaState();
+        ensureMediaLoadedAndPlay(activeMedia);
+        markExhibitAsVisited(5);
+      });
+
+      targetFilia.addEventListener('targetLost', () => {});
+
+      // Ραπτομηχανή (2D)
+      targetRaptomixani.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(videoRaptomixani)) return;
+
+        if (activeMedia && activeMedia !== videoRaptomixani) {
+          activeMedia.pause();
+        }
+
+        activeMedia = videoRaptomixani;
+        storyLocked = true;
+        pausePlayBtn.textContent = '❚❚';
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+
+        updateRaptomixaniState();
+        ensureMediaLoadedAndPlay(activeMedia);
+        markExhibitAsVisited(6);
+      });
+
+      targetRaptomixani.addEventListener('targetLost', () => {});
+
+      function markExhibitAsVisited(index) {
+        const boxItem = document.getElementById(`box-${index}`);
+        if (boxItem && !boxItem.classList.contains('visited')) {
+          boxItem.classList.add('visited');
+          visitedTotal++;
+          visitedCountEl.textContent = visitedTotal;
+        }
+      }
+
+      audioNeaZoi.addEventListener('ended', () => {
+        if (activeMedia === audioNeaZoi) {
+          returnToScanState(audioNeaZoi);
+        }
+      });
+
+      videoGamos.addEventListener('ended', () => {
+        if (activeMedia === videoGamos) {
+          returnToScanState(videoGamos);
+        }
+      });
+
+      videoPoulos.addEventListener('ended', () => {
+        if (activeMedia === videoPoulos) {
+          returnToScanState(videoPoulos);
+        }
+      });
+
+      videoPappous.addEventListener('ended', () => {
+        if (activeMedia === videoPappous) {
+          returnToScanState(videoPappous);
+        }
+      });
+
+      videoFilia.addEventListener('ended', () => {
+        if (activeMedia === videoFilia) {
+          returnToScanState(videoFilia);
+        }
+      });
+
+      videoRaptomixani.addEventListener('ended', () => {
+        if (activeMedia === videoRaptomixani) {
+          returnToScanState(videoRaptomixani);
+        }
+      });
+    </script>
+  </body>
+</html>
