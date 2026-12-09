@@ -314,7 +314,7 @@
 
     <div id="audioStoryCard">
       <div class="audio-eyebrow">Ηχητική Μαρτυρία • Μικρά Ασία</div>
-      <h3 class="audio-title">«Η Νέα Ζωή»</h3>
+      <h3 class="audio-title">«Νέα Ζωή»</h3>
       <p class="audio-prompt">
         Κοιτάξτε την κούνια και τα βαφτιστικά μπροστά σας. Ακούστε το νανούρισμα και τις φωνές μέσα στον οντά, όπως καλωσόριζαν τη νέα ζωή…
       </p>
@@ -326,11 +326,12 @@
       </div>
     </div>
 
-    <!-- Σταθερό 2D Overlay Βίντεο (Γάμος, Παππούς, Πούλος, Ραπτομηχανή) -->
+    <!-- Σταθερό 2D Overlay Βίντεο (Γάμος, Παππούς, Πούλος, Φιλία, Ραπτομηχανή) -->
     <div id="videoOverlayContainer">
       <video id="videoGamos" src="gamos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPappous" src="pappous.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPoulos" src="poulos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
+      <video id="videoFilia" src="filia.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoRaptomixani" src="raptomixani.mp4" preload="auto" crossorigin="anonymous" playsinline webkit-playsinline></video>
     </div>
 
@@ -394,7 +395,7 @@
       <a-entity mindar-image-target="targetIndex: 2"></a-entity>
       <a-entity mindar-image-target="targetIndex: 3" id="target-pappous"></a-entity>
       <a-entity mindar-image-target="targetIndex: 4" id="target-poulos"></a-entity>
-      <a-entity mindar-image-target="targetIndex: 5"></a-entity>
+      <a-entity mindar-image-target="targetIndex: 5" id="target-filia"></a-entity>
       <a-entity mindar-image-target="targetIndex: 6" id="target-raptomixani"></a-entity>
     </a-scene>
 
@@ -418,6 +419,7 @@
         document.querySelector('#videoGamos'),
         document.querySelector('#videoPappous'),
         document.querySelector('#videoPoulos'),
+        document.querySelector('#videoFilia'),
         document.querySelector('#videoRaptomixani')
       ];
 
@@ -432,6 +434,9 @@
 
       const targetPappous = document.querySelector('#target-pappous');
       const videoPappous = document.querySelector('#videoPappous');
+
+      const targetFilia = document.querySelector('#target-filia');
+      const videoFilia = document.querySelector('#videoFilia');
 
       const targetRaptomixani = document.querySelector('#target-raptomixani');
       const videoRaptomixani = document.querySelector('#videoRaptomixani');
@@ -548,6 +553,26 @@
         show2DVideo(videoPoulos);
       }
 
+      function updateFiliaState() {
+        if (activeMedia !== videoFilia || videoFilia.ended) return;
+        const currentTime = videoFilia.currentTime;
+
+        // 01:21 = 81 δευτερόλεπτα
+        if (currentTime >= 81) {
+          hideAllOverlayVideos();
+          videoOverlayContainer.style.display = 'none';
+          audioStoryCard.style.display = 'none';
+          infoCard.style.display = 'none';
+          equalizerBar.style.display = 'flex';
+          bottomContainer.style.display = 'flex';
+        } else {
+          equalizerBar.style.display = 'none';
+          infoCard.style.display = 'none';
+          bottomContainer.style.display = 'flex';
+          show2DVideo(videoFilia);
+        }
+      }
+
       function updateRaptomixaniState() {
         if (activeMedia !== videoRaptomixani || videoRaptomixani.ended) return;
         infoCard.style.display = 'none';
@@ -564,6 +589,11 @@
       // Χρονικός έλεγχος για τον Γάμο (2D)
       videoGamos.addEventListener('timeupdate', () => {
         updateGamosState();
+      });
+
+      // Χρονικός έλεγχος για τη Φιλία (2D -> Equalizer στο 01:21 / 81s)
+      videoFilia.addEventListener('timeupdate', () => {
+        updateFiliaState();
       });
 
       // Λειτουργία Pause / Play (με σύμβολα ❚❚ και ▶)
@@ -691,6 +721,28 @@
 
       targetPappous.addEventListener('targetLost', () => {});
 
+      // Φιλία (2D -> Equalizer στο 01:21)
+      targetFilia.addEventListener('targetFound', () => {
+        if (!canAcceptNewTarget(videoFilia)) return;
+
+        if (activeMedia && activeMedia !== videoFilia) {
+          activeMedia.pause();
+        }
+
+        activeMedia = videoFilia;
+        storyLocked = true;
+        pausePlayBtn.textContent = '❚❚';
+
+        scanReticle.style.display = 'none';
+        scanText.style.display = 'none';
+
+        updateFiliaState();
+        ensureMediaLoadedAndPlay(activeMedia);
+        markExhibitAsVisited(5);
+      });
+
+      targetFilia.addEventListener('targetLost', () => {});
+
       // Ραπτομηχανή (2D)
       targetRaptomixani.addEventListener('targetFound', () => {
         if (!canAcceptNewTarget(videoRaptomixani)) return;
@@ -743,6 +795,12 @@
       videoPappous.addEventListener('ended', () => {
         if (activeMedia === videoPappous) {
           returnToScanState(videoPappous);
+        }
+      });
+
+      videoFilia.addEventListener('ended', () => {
+        if (activeMedia === videoFilia) {
+          returnToScanState(videoFilia);
         }
       });
 
