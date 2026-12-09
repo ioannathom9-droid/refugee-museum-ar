@@ -93,7 +93,7 @@
         object-fit: contain;
       }
 
-      /* Κάρτα Ακρόασης για Ηχητικά Εκθέματα (Η Νέα Ζωή) */
+      /* Κάρτα Ακρόασης για Ηχητικά Εκθέματα (Νέα Ζωή) */
       #audioStoryCard {
         position: fixed;
         top: 41%;
@@ -309,7 +309,7 @@
     <div id="scanReticle"></div>
     <div id="scanText">Στρέψτε την κάμερα σε ένα από τα<br>7 οπτικά σχέδια της εφαρμογής</div>
 
-    <!-- Ηχητικό έκθεμα: Η Νέα Ζωή -->
+    <!-- Ηχητικό έκθεμα: Νέα Ζωή -->
     <audio id="audioNeaZoi" src="nea-zoi.mp3" preload="none" playsinline></audio>
 
     <div id="audioStoryCard">
@@ -417,6 +417,15 @@
       const modalCloseBtn = document.getElementById('modalCloseBtn');
       const sceneEl = document.querySelector('a-scene');
 
+      const allMediaElements = [
+        document.querySelector('#audioNeaZoi'),
+        document.querySelector('#videoGamos'),
+        document.querySelector('#videoPappous'),
+        document.querySelector('#videoPoulos'),
+        document.querySelector('#videoFilia'),
+        document.querySelector('#videoRaptomixani')
+      ];
+
       const allOverlayVideos = [
         document.querySelector('#videoGamos'),
         document.querySelector('#videoPappous'),
@@ -447,6 +456,23 @@
       let visitedTotal = 0;
       let activeMedia = null;
       let storyLocked = false;
+      let neaZoiConfirmTimer = null;
+
+      function clearNeaZoiPending() {
+        if (neaZoiConfirmTimer) {
+          clearTimeout(neaZoiConfirmTimer);
+          neaZoiConfirmTimer = null;
+        }
+      }
+
+      function stopOtherMedia(exceptEl) {
+        allMediaElements.forEach(el => {
+          if (el && el !== exceptEl) {
+            el.pause();
+            el.currentTime = 0;
+          }
+        });
+      }
 
       function ensureMediaLoadedAndPlay(mediaEl) {
         if (mediaEl.readyState < 2) {
@@ -481,10 +507,18 @@
       }
 
       function returnToScanState(finishedMedia) {
+        clearNeaZoiPending();
+
         if (finishedMedia) {
           finishedMedia.pause();
           finishedMedia.currentTime = 0;
         }
+
+        allMediaElements.forEach(el => {
+          if (el) {
+            el.pause();
+          }
+        });
 
         hideAllOverlayVideos();
         videoOverlayContainer.style.display = 'none';
@@ -583,22 +617,18 @@
         show2DVideo(videoRaptomixani);
       }
 
-      // Χρονικός έλεγχος για τον Παππού (2D)
       videoPappous.addEventListener('timeupdate', () => {
         updatePappousState();
       });
 
-      // Χρονικός έλεγχος για τον Γάμο (2D)
       videoGamos.addEventListener('timeupdate', () => {
         updateGamosState();
       });
 
-      // Χρονικός έλεγχος για τη Φιλία (2D -> Equalizer στο 01:21 / 81s)
       videoFilia.addEventListener('timeupdate', () => {
         updateFiliaState();
       });
 
-      // Λειτουργία Pause / Play (με σύμβολα ❚❚ και ▶)
       pausePlayBtn.addEventListener('click', () => {
         if (!activeMedia) return;
         if (activeMedia.paused) {
@@ -625,7 +655,6 @@
         scanReticle.style.display = 'block';
         scanText.style.display = 'block';
 
-        // Προφόρτωση της ραπτομηχανής με το πάτημα έναρξης (μέσα σε user gesture)
         if (videoRaptomixani.readyState === 0) {
           videoRaptomixani.load();
         }
@@ -635,41 +664,45 @@
         }
       });
 
-      // Η Νέα Ζωή (Ηχητικό)
+      // Νέα Ζωή (Ηχητικό MP3) — μικρή καθυστέρηση επιβεβαίωσης για αποφυγή φευγαλέων ψευδο-ενεργοποιήσεων
       targetNeaZoi.addEventListener('targetFound', () => {
         if (!canAcceptNewTarget(audioNeaZoi)) return;
+        clearNeaZoiPending();
 
-        if (activeMedia && activeMedia !== audioNeaZoi) {
-          activeMedia.pause();
-        }
+        neaZoiConfirmTimer = setTimeout(() => {
+          neaZoiConfirmTimer = null;
+          if (!canAcceptNewTarget(audioNeaZoi)) return;
 
-        activeMedia = audioNeaZoi;
-        storyLocked = true;
+          stopOtherMedia(audioNeaZoi);
+          activeMedia = audioNeaZoi;
+          storyLocked = true;
 
-        hideAllOverlayVideos();
-        videoOverlayContainer.style.display = 'none';
-        infoCard.style.display = 'none';
-        equalizerBar.style.display = 'none';
+          hideAllOverlayVideos();
+          videoOverlayContainer.style.display = 'none';
+          infoCard.style.display = 'none';
+          equalizerBar.style.display = 'none';
 
-        scanReticle.style.display = 'none';
-        scanText.style.display = 'none';
-        audioStoryCard.style.display = 'flex';
-        bottomContainer.style.display = 'flex';
-        pausePlayBtn.textContent = '❚❚';
+          scanReticle.style.display = 'none';
+          scanText.style.display = 'none';
+          audioStoryCard.style.display = 'flex';
+          bottomContainer.style.display = 'flex';
+          pausePlayBtn.textContent = '❚❚';
 
-        ensureMediaLoadedAndPlay(audioNeaZoi);
-        markExhibitAsVisited(0);
+          ensureMediaLoadedAndPlay(audioNeaZoi);
+          markExhibitAsVisited(0);
+        }, 180);
       });
 
-      targetNeaZoi.addEventListener('targetLost', () => {});
+      targetNeaZoi.addEventListener('targetLost', () => {
+        clearNeaZoiPending();
+      });
 
       // Γάμος (2D)
       targetGamos.addEventListener('targetFound', () => {
+        clearNeaZoiPending();
         if (!canAcceptNewTarget(videoGamos)) return;
 
-        if (activeMedia && activeMedia !== videoGamos) {
-          activeMedia.pause();
-        }
+        stopOtherMedia(videoGamos);
         activeMedia = videoGamos;
         storyLocked = true;
 
@@ -686,12 +719,10 @@
 
       // Πούλος (2D)
       targetPoulos.addEventListener('targetFound', () => {
+        clearNeaZoiPending();
         if (!canAcceptNewTarget(videoPoulos)) return;
 
-        if (activeMedia && activeMedia !== videoPoulos) {
-          activeMedia.pause();
-        }
-
+        stopOtherMedia(videoPoulos);
         activeMedia = videoPoulos;
         storyLocked = true;
         pausePlayBtn.textContent = '❚❚';
@@ -708,12 +739,10 @@
 
       // Παππούς (2D)
       targetPappous.addEventListener('targetFound', () => {
+        clearNeaZoiPending();
         if (!canAcceptNewTarget(videoPappous)) return;
 
-        if (activeMedia && activeMedia !== videoPappous) {
-          activeMedia.pause();
-        }
-
+        stopOtherMedia(videoPappous);
         activeMedia = videoPappous;
         storyLocked = true;
         pausePlayBtn.textContent = '❚❚';
@@ -730,12 +759,10 @@
 
       // Φιλία (2D -> Equalizer στο 01:21)
       targetFilia.addEventListener('targetFound', () => {
+        clearNeaZoiPending();
         if (!canAcceptNewTarget(videoFilia)) return;
 
-        if (activeMedia && activeMedia !== videoFilia) {
-          activeMedia.pause();
-        }
-
+        stopOtherMedia(videoFilia);
         activeMedia = videoFilia;
         storyLocked = true;
         pausePlayBtn.textContent = '❚❚';
@@ -752,12 +779,10 @@
 
       // Ραπτομηχανή (2D)
       targetRaptomixani.addEventListener('targetFound', () => {
+        clearNeaZoiPending();
         if (!canAcceptNewTarget(videoRaptomixani)) return;
 
-        if (activeMedia && activeMedia !== videoRaptomixani) {
-          activeMedia.pause();
-        }
-
+        stopOtherMedia(videoRaptomixani);
         activeMedia = videoRaptomixani;
         storyLocked = true;
         pausePlayBtn.textContent = '❚❚';
