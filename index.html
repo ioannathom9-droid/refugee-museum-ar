@@ -623,4 +623,131 @@
           infoCard.style.display = 'none';
           bottomContainer.style.display = 'flex';
           equalizerBar.style.display = 'none';
-          show2DVideo
+          show2DVideo(videoPappous);
+        }
+      }
+
+      function updatePoulosState() {
+        if (activeMedia !== videoPoulos || videoPoulos.ended) return;
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+        bottomContainer.style.display = 'flex';
+        show2DVideo(videoPoulos);
+      }
+
+      function updateFiliaState() {
+        if (activeMedia !== videoFilia || videoFilia.ended) return;
+        const currentTime = videoFilia.currentTime;
+
+        if (currentTime >= 81) {
+          hideAllOverlayVideos();
+          videoOverlayContainer.style.display = 'none';
+          audioStoryCard.style.display = 'none';
+          infoCard.style.display = 'none';
+          equalizerBar.style.display = 'flex';
+          bottomContainer.style.display = 'flex';
+        } else {
+          equalizerBar.style.display = 'none';
+          infoCard.style.display = 'none';
+          bottomContainer.style.display = 'flex';
+          show2DVideo(videoFilia);
+        }
+      }
+
+      function updateRaptomixaniState() {
+        if (activeMedia !== videoRaptomixani || videoRaptomixani.ended) return;
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+        bottomContainer.style.display = 'flex';
+        show2DVideo(videoRaptomixani);
+      }
+
+      videoPappous.addEventListener('timeupdate', updatePappousState);
+      videoGamos.addEventListener('timeupdate', updateGamosState);
+      videoFilia.addEventListener('timeupdate', updateFiliaState);
+
+      pausePlayBtn.addEventListener('click', () => {
+        if (!activeMedia) return;
+        if (activeMedia.paused) {
+          ensureMediaLoadedAndPlay(activeMedia);
+          pausePlayBtn.textContent = '❚❚';
+        } else {
+          activeMedia.pause();
+          pausePlayBtn.textContent = '▶';
+        }
+      });
+
+      closeActiveBtn.addEventListener('click', () => {
+        returnToScanState(activeMedia);
+      });
+
+      bottomTray.addEventListener('click', () => { exhibitsModal.style.display = 'flex'; });
+      modalCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); exhibitsModal.style.display = 'none'; });
+
+      startBtn.addEventListener('click', () => {
+        welcomeScreen.style.display = 'none';
+        scanReticle.style.display = 'block';
+        scanText.style.display = 'block';
+
+        if (videoRaptomixani.readyState === 0) {
+          videoRaptomixani.load();
+        }
+
+        if (sceneEl.systems['mindar-image-system']) {
+          sceneEl.systems['mindar-image-system'].start();
+        }
+      });
+
+      // 0: Νέα Ζωή
+      targetNeaZoi.addEventListener('targetFound', scheduleNeaZoi);
+      targetNeaZoi.addEventListener('targetLost', clearNeaZoiTimer);
+
+      // 1: Γάμος
+      targetGamos.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoGamos, 1, updateGamosState);
+      });
+      targetGamos.addEventListener('targetLost', () => {});
+
+      // 3: Παππούς
+      targetPappous.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoPappous, 3, updatePappousState);
+      });
+      targetPappous.addEventListener('targetLost', () => {});
+
+      // 4: Πούλος
+      targetPoulos.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoPoulos, 4, updatePoulosState);
+      });
+      targetPoulos.addEventListener('targetLost', () => {});
+
+      // 5: Φιλία
+      targetFilia.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoFilia, 5, updateFiliaState);
+      });
+      targetFilia.addEventListener('targetLost', () => {});
+
+      // 6: Ραπτομηχανή
+      targetRaptomixani.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoRaptomixani, 6, updateRaptomixaniState);
+      });
+      targetRaptomixani.addEventListener('targetLost', () => {});
+
+      function markExhibitAsVisited(index) {
+        const boxItem = document.getElementById(`box-${index}`);
+        if (boxItem && !boxItem.classList.contains('visited')) {
+          boxItem.classList.add('visited');
+          visitedTotal++;
+          visitedCountEl.textContent = visitedTotal;
+        }
+      }
+
+      allMediaElements.forEach(mediaEl => {
+        mediaEl.addEventListener('ended', () => {
+          if (activeMedia === mediaEl) {
+            returnToScanState(mediaEl);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
