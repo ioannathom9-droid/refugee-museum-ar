@@ -673,4 +673,91 @@
       }
 
       videoPappous.addEventListener('timeupdate', updatePappousState);
-      videoGamos.addEventListener('timeupdate', updateGamos
+      videoGamos.addEventListener('timeupdate', updateGamosState);
+      videoFilia.addEventListener('timeupdate', updateFiliaState);
+
+      pausePlayBtn.addEventListener('click', () => {
+        if (!activeMedia) return;
+        if (activeMedia.paused) {
+          ensureMediaLoadedAndPlay(activeMedia);
+          pausePlayBtn.textContent = '❚❚';
+        } else {
+          activeMedia.pause();
+          pausePlayBtn.textContent = '▶';
+        }
+      });
+
+      closeActiveBtn.addEventListener('click', () => {
+        returnToScanState(activeMedia);
+      });
+
+      bottomTray.addEventListener('click', () => { exhibitsModal.style.display = 'flex'; });
+      modalCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); exhibitsModal.style.display = 'none'; });
+
+      startBtn.addEventListener('click', () => {
+        welcomeScreen.style.display = 'none';
+        scanReticle.style.display = 'block';
+        scanText.style.display = 'block';
+
+        if (videoRaptomixani.readyState === 0) {
+          videoRaptomixani.load();
+        }
+
+        if (sceneEl.systems['mindar-image-system']) {
+          sceneEl.systems['mindar-image-system'].start();
+        }
+      });
+
+      // 0: Νέα Ζωή
+      targetNeaZoi.addEventListener('targetFound', scheduleNeaZoi);
+      targetNeaZoi.addEventListener('targetLost', () => handleTargetLost('target-neazoi'));
+
+      // 1: Γάμος
+      targetGamos.addEventListener('targetFound', () => {
+        handleVideoTargetDetected('target-gamos', videoGamos, 1, updateGamosState);
+      });
+      targetGamos.addEventListener('targetLost', () => handleTargetLost('target-gamos'));
+
+      // 3: Παππούς
+      targetPappous.addEventListener('targetFound', () => {
+        handleVideoTargetDetected('target-pappous', videoPappous, 3, updatePappousState);
+      });
+      targetPappous.addEventListener('targetLost', () => handleTargetLost('target-pappous'));
+
+      // 4: Πούλος
+      targetPoulos.addEventListener('targetFound', () => {
+        handleVideoTargetDetected('target-poulos', videoPoulos, 4, updatePoulosState);
+      });
+      targetPoulos.addEventListener('targetLost', () => handleTargetLost('target-poulos'));
+
+      // 5: Φιλία
+      targetFilia.addEventListener('targetFound', () => {
+        handleVideoTargetDetected('target-filia', videoFilia, 5, updateFiliaState);
+      });
+      targetFilia.addEventListener('targetLost', () => handleTargetLost('target-filia'));
+
+      // 6: Ραπτομηχανή
+      targetRaptomixani.addEventListener('targetFound', () => {
+        handleVideoTargetDetected('target-raptomixani', videoRaptomixani, 6, updateRaptomixaniState);
+      });
+      targetRaptomixani.addEventListener('targetLost', () => handleTargetLost('target-raptomixani'));
+
+      function markExhibitAsVisited(index) {
+        const boxItem = document.getElementById(`box-${index}`);
+        if (boxItem && !boxItem.classList.contains('visited')) {
+          boxItem.classList.add('visited');
+          visitedTotal++;
+          visitedCountEl.textContent = visitedTotal;
+        }
+      }
+
+      allMediaElements.forEach(mediaEl => {
+        mediaEl.addEventListener('ended', () => {
+          if (activeMedia === mediaEl) {
+            returnToScanState(mediaEl);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
