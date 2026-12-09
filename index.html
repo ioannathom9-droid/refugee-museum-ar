@@ -386,7 +386,7 @@
 
     <!-- Σκηνή AR -->
     <a-scene 
-      mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; filterMinCF: 0.001; filterBeta: 0.01;" 
+      mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.001; filterBeta: 0.01;" 
       color-space="sRGB" renderer="colorManagement: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -456,6 +456,7 @@
       let visitedTotal = 0;
       let activeMedia = null;
       let activeStartedAt = 0;
+      let cameraStartedAt = 0;
       let neaZoiTimer = null;
 
       function clearNeaZoiTimer() {
@@ -526,14 +527,17 @@
         scanText.style.display = 'block';
       }
 
-      // Η Νέα Ζωή περιμένει 900ms πριν ανοίξει κάρτα ή ξεκινήσει MP3
+      // Η Νέα Ζωή δεν ενεργοποιείται στα πρώτα 1500ms από την εκκίνηση της κάμερας
+      // και απαιτεί 1000ms σταθερότητας χωρίς να εμφανιστεί άλλο target
       function scheduleNeaZoi() {
         if (activeMedia && !activeMedia.ended) return;
-        clearNeaZoiTimer();
+        if ((Date.now() - cameraStartedAt) < 1500) return;
 
+        clearNeaZoiTimer();
         neaZoiTimer = setTimeout(() => {
           neaZoiTimer = null;
           if (activeMedia && !activeMedia.ended) return;
+          if ((Date.now() - cameraStartedAt) < 1500) return;
 
           stopOtherMedia(audioNeaZoi);
           activeMedia = audioNeaZoi;
@@ -552,10 +556,9 @@
 
           ensureMediaLoadedAndPlay(audioNeaZoi);
           markExhibitAsVisited(0);
-        }, 900);
+        }, 1000);
       }
 
-      // Τα βίντεο ακυρώνουν πάντα την εκκρεμή Νέα Ζωή, και αν η Νέα Ζωή μόλις άνοιξε (<1.8s), την αντικαθιστούν αυτόματα
       function handleVideoTargetDetected(videoEl, boxIndex, updateStateFn) {
         clearNeaZoiTimer();
 
@@ -563,7 +566,7 @@
           return;
         }
 
-        const neaZoiJustOpened = (activeMedia === audioNeaZoi) && ((Date.now() - activeStartedAt) < 1800);
+        const neaZoiJustOpened = (activeMedia === audioNeaZoi) && ((Date.now() - activeStartedAt) < 2200);
         if (activeMedia && !activeMedia.ended && !neaZoiJustOpened) {
           return;
         }
@@ -688,6 +691,7 @@
         welcomeScreen.style.display = 'none';
         scanReticle.style.display = 'block';
         scanText.style.display = 'block';
+        cameraStartedAt = Date.now();
 
         if (videoRaptomixani.readyState === 0) {
           videoRaptomixani.load();
