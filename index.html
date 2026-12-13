@@ -93,19 +93,34 @@
         object-fit: contain;
       }
 
-      /* Ειδική 16:9 προσαρμογή για τη Σμύρνη */
-      #videoOverlayContainer.smirni-wide {
-        top: 44%;
-        width: 78vw;
-        max-width: 720px;
-        max-height: 70vh;
-        aspect-ratio: 16 / 9;
+      /* Αυτόματη Πλήρης Οθόνη για τη Σμύρνη σε οριζόντιο προσανατολισμό */
+      #videoOverlayContainer.smirni-auto-fullscreen {
+        top: 0;
+        left: 0;
+        transform: none;
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+        z-index: 25000;
+        background-color: #000;
       }
-      #videoOverlayContainer.smirni-wide video {
+      #videoOverlayContainer.smirni-auto-fullscreen video {
         width: 100%;
         height: 100%;
-        max-height: 70vh;
+        max-width: none;
+        max-height: none;
         object-fit: contain;
+      }
+
+      /* Απόκρυψη κουμπιών και συλλογής όσο παίζει η Σμύρνη σε πλήρη οθόνη */
+      body.smirni-clean-fullscreen #bottomContainer,
+      body.smirni-clean-fullscreen #scanReticle,
+      body.smirni-clean-fullscreen #scanText,
+      body.smirni-clean-fullscreen #rotatePrompt {
+        display: none !important;
       }
 
       /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (όταν είναι όρθιο στη Σμύρνη) */
@@ -224,18 +239,12 @@
         display: none; align-items: center; gap: 10px; z-index: 9999;
       }
 
-      #pausePlayBtn, #closeActiveBtn, #fullscreenSmirniBtn {
+      #pausePlayBtn, #closeActiveBtn {
         background-color: #9A2B27; color: white; border: 2px solid #C49B55; border-radius: 50%;
         width: 52px; height: 52px; font-size: 20px; font-weight: bold; cursor: pointer;
         display: flex; align-items: center; justify-content: center;
         box-shadow: 0 4px 15px rgba(0,0,0,0.5), 0 0 10px rgba(196,155,85,0.4);
         flex-shrink: 0;
-      }
-
-      #fullscreenSmirniBtn {
-        display: none;
-        background-color: #2D2321;
-        color: #E5C158;
       }
 
       #bottomTray {
@@ -246,65 +255,6 @@
       }
       .tray-info-text {
         color: #FFFFFF; font-size: 16px; font-weight: bold; letter-spacing: 0.4px; white-space: nowrap;
-      }
-
-      /* Προσαρμογές μόνο για οριζόντια προβολή (landscape) */
-      @media (orientation: landscape) {
-        #videoOverlayContainer.smirni-wide {
-          top: 42%;
-          width: 86vw;
-          max-width: 920px;
-          max-height: 70dvh;
-        }
-        #videoOverlayContainer.smirni-wide video {
-          max-height: 70dvh;
-        }
-
-        /* Κατάσταση πλήρους οθόνης μέσα στην εφαρμογή για τη Σμύρνη */
-        #videoOverlayContainer.smirni-wide.smirni-fullscreen {
-          top: 50%;
-          width: 96vw;
-          max-width: none;
-          max-height: 92dvh;
-          border-width: 2px;
-        }
-        #videoOverlayContainer.smirni-wide.smirni-fullscreen video {
-          max-height: 92dvh;
-        }
-
-        #bottomContainer {
-          bottom: 7px;
-          left: 50%;
-          transform: translateX(-50%);
-          gap: 7px;
-        }
-
-        #pausePlayBtn, #closeActiveBtn, #fullscreenSmirniBtn {
-          width: 36px;
-          height: 36px;
-          font-size: 14.5px;
-        }
-
-        #bottomTray {
-          padding: 7px 14px;
-          border-radius: 20px;
-          border-width: 2px;
-        }
-
-        .tray-info-text {
-          font-size: 12.5px;
-        }
-
-        body.smirni-fullscreen-active #bottomTray {
-          display: none;
-        }
-        body.smirni-fullscreen-active #bottomContainer {
-          bottom: 10px;
-          right: 14px;
-          left: auto;
-          transform: none;
-          opacity: 0.9;
-        }
       }
 
       /* Equalizer Bar */
@@ -478,7 +428,6 @@
     <div id="bottomContainer">
       <button id="pausePlayBtn" title="Παύση / Συνέχεια">❚❚</button>
       <button id="closeActiveBtn" title="Κλείσιμο σημείου ενεργοποίησης">✕</button>
-      <button id="fullscreenSmirniBtn" title="Πλήρης οθόνη">⛶</button>
       <div id="bottomTray">
         <div class="tray-info-text">
           <span>Η Συλλογή μου ( <span id="visitedCount">0</span>/7 )</span>
@@ -537,7 +486,6 @@
       const bottomContainer = document.getElementById('bottomContainer');
       const pausePlayBtn = document.getElementById('pausePlayBtn');
       const closeActiveBtn = document.getElementById('closeActiveBtn');
-      const fullscreenSmirniBtn = document.getElementById('fullscreenSmirniBtn');
       const equalizerBar = document.getElementById('equalizerBar');
       const scanReticle = document.getElementById('scanReticle');
       const scanText = document.getElementById('scanText');
@@ -592,18 +540,14 @@
       let activeStartedAt = 0;
       let cameraStartedAt = 0;
       let neaZoiTimer = null;
-      let isSmirniFullscreen = false;
 
       function isLandscapeMode() {
         return window.innerWidth > window.innerHeight;
       }
 
-      function setSmirniFullscreen(enabled) {
-        isSmirniFullscreen = enabled && isLandscapeMode() && activeMedia === videoSmirni;
-        videoOverlayContainer.classList.toggle('smirni-fullscreen', isSmirniFullscreen);
-        document.body.classList.toggle('smirni-fullscreen-active', isSmirniFullscreen);
-        fullscreenSmirniBtn.textContent = isSmirniFullscreen ? '⤢' : '⛶';
-        fullscreenSmirniBtn.title = isSmirniFullscreen ? 'Έξοδος από πλήρη οθόνη' : 'Πλήρης οθόνη';
+      function clearSmirniFullscreenMode() {
+        videoOverlayContainer.classList.remove('smirni-auto-fullscreen');
+        document.body.classList.remove('smirni-clean-fullscreen');
       }
 
       function syncSmirniOrientationState() {
@@ -611,34 +555,28 @@
 
         if (!isSmirniActive) {
           rotatePrompt.style.display = 'none';
-          fullscreenSmirniBtn.style.display = 'none';
-          setSmirniFullscreen(false);
+          clearSmirniFullscreenMode();
           return;
         }
 
         if (isLandscapeMode()) {
           rotatePrompt.style.display = 'none';
-          fullscreenSmirniBtn.style.display = 'flex';
-          videoOverlayContainer.classList.add('smirni-wide');
+          videoOverlayContainer.classList.add('smirni-auto-fullscreen');
+          document.body.classList.add('smirni-clean-fullscreen');
           videoSmirni.style.display = 'block';
           videoOverlayContainer.style.display = 'block';
           ensureMediaLoadedAndPlay(videoSmirni);
           pausePlayBtn.textContent = '❚❚';
         } else {
-          setSmirniFullscreen(false);
-          fullscreenSmirniBtn.style.display = 'none';
+          clearSmirniFullscreenMode();
           videoSmirni.pause();
           videoOverlayContainer.style.display = 'none';
           videoSmirni.style.display = 'none';
+          bottomContainer.style.display = 'flex';
           rotatePrompt.style.display = 'flex';
           pausePlayBtn.textContent = '▶';
         }
       }
-
-      fullscreenSmirniBtn.addEventListener('click', () => {
-        if (activeMedia !== videoSmirni || !isLandscapeMode()) return;
-        setSmirniFullscreen(!isSmirniFullscreen);
-      });
 
       window.addEventListener('resize', syncSmirniOrientationState);
       window.addEventListener('orientationchange', () => {
@@ -677,9 +615,7 @@
         allOverlayVideos.forEach(vid => {
           vid.style.display = 'none';
         });
-        videoOverlayContainer.classList.remove('smirni-wide');
-        setSmirniFullscreen(false);
-        fullscreenSmirniBtn.style.display = 'none';
+        clearSmirniFullscreenMode();
       }
 
       function show2DVideo(videoEl) {
@@ -800,7 +736,6 @@
         audioStoryCard.style.display = 'none';
         infoCard.style.display = 'none';
         equalizerBar.style.display = 'none';
-        bottomContainer.style.display = 'flex';
         syncSmirniOrientationState();
       }
 
