@@ -883,3 +883,35 @@
         handleVideoTargetDetected(videoPoulos, 4, updatePoulosState);
       });
       targetPoulos.addEventListener('targetLost', () => {});
+
+      // 5: Φιλία
+      targetFilia.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoFilia, 5, updateFiliaState);
+      });
+      targetFilia.addEventListener('targetLost', () => {});
+
+      // 6: Ραπτομηχανή
+      targetRaptomixani.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoRaptomixani, 6, updateRaptomixaniState);
+      });
+      targetRaptomixani.addEventListener('targetLost', () => {});
+
+      function markExhibitAsVisited(index) {
+        const boxItem = document.getElementById(`box-${index}`);
+        if (boxItem && !boxItem.classList.contains('visited')) {
+          boxItem.classList.add('visited');
+          visitedTotal++;
+          visitedCountEl.textContent = visitedTotal;
+        }
+      }
+
+      allMediaElements.forEach(mediaEl => {
+        mediaEl.addEventListener('ended', () => {
+          if (activeMedia === mediaEl) {
+            returnToScanState(mediaEl);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
