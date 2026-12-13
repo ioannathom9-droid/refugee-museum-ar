@@ -242,6 +242,42 @@
         color: #FFFFFF; font-size: 16px; font-weight: bold; letter-spacing: 0.4px; white-space: nowrap;
       }
 
+      /* Προσαρμογές μόνο για οριζόντια προβολή (landscape) */
+      @media (orientation: landscape) {
+        #videoOverlayContainer.smirni-wide {
+          top: 40%;
+          width: 74vw;
+          max-width: 680px;
+          max-height: 60vh;
+        }
+        #videoOverlayContainer.smirni-wide video {
+          max-height: 60vh;
+        }
+
+        #bottomContainer {
+          bottom: 8px;
+          left: 56%;
+          transform: translateX(-50%);
+          gap: 8px;
+        }
+
+        #pausePlayBtn, #closeActiveBtn {
+          width: 40px;
+          height: 40px;
+          font-size: 16px;
+        }
+
+        #bottomTray {
+          padding: 9px 16px;
+          border-radius: 22px;
+          border-width: 2px;
+        }
+
+        .tray-info-text {
+          font-size: 13.5px;
+        }
+      }
+
       /* Equalizer Bar */
       #equalizerBar {
         position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -847,35 +883,3 @@
         handleVideoTargetDetected(videoPoulos, 4, updatePoulosState);
       });
       targetPoulos.addEventListener('targetLost', () => {});
-
-      // 5: Φιλία
-      targetFilia.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoFilia, 5, updateFiliaState);
-      });
-      targetFilia.addEventListener('targetLost', () => {});
-
-      // 6: Ραπτομηχανή
-      targetRaptomixani.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoRaptomixani, 6, updateRaptomixaniState);
-      });
-      targetRaptomixani.addEventListener('targetLost', () => {});
-
-      function markExhibitAsVisited(index) {
-        const boxItem = document.getElementById(`box-${index}`);
-        if (boxItem && !boxItem.classList.contains('visited')) {
-          boxItem.classList.add('visited');
-          visitedTotal++;
-          visitedCountEl.textContent = visitedTotal;
-        }
-      }
-
-      allMediaElements.forEach(mediaEl => {
-        mediaEl.addEventListener('ended', () => {
-          if (activeMedia === mediaEl) {
-            returnToScanState(mediaEl);
-          }
-        });
-      });
-    </script>
-  </body>
-</html>
