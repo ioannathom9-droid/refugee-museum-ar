@@ -95,54 +95,49 @@
 
       /* Ειδική 16:9 προσαρμογή για τη Σμύρνη */
       #videoOverlayContainer.smirni-wide {
-        top: 39%;
-        width: 92vw;
-        max-width: 440px;
+        top: 44%;
+        width: 78vw;
+        max-width: 720px;
+        max-height: 70vh;
         aspect-ratio: 16 / 9;
       }
       #videoOverlayContainer.smirni-wide video {
         width: 100%;
         height: 100%;
+        max-height: 70vh;
         object-fit: contain;
       }
-      @media (orientation: landscape) {
-        #videoOverlayContainer.smirni-wide {
-          top: 44%;
-          width: 78vw;
-          max-width: 720px;
-          max-height: 70vh;
-        }
-        #videoOverlayContainer.smirni-wide video {
-          max-height: 70vh;
-        }
-      }
 
-      /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (μόνο για Σμύρνη) */
+      /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (όταν είναι όρθιο στη Σμύρνη) */
       #rotatePrompt {
         position: fixed;
-        top: calc(39% - 142px);
+        top: 48%;
         left: 50%;
-        transform: translateX(-50%);
+        transform: translate(-50%, -50%);
         background-color: rgba(45, 35, 33, 0.98);
         color: #FFFFFF;
-        border: 2px solid #E5C158;
-        border-radius: 18px;
-        padding: 11px 18px;
-        font-size: 14.5px;
+        border: 2.5px solid #E5C158;
+        border-radius: 24px;
+        padding: 26px 24px;
+        font-size: 19px;
         font-weight: 700;
         display: none;
+        flex-direction: column;
         align-items: center;
-        gap: 10px;
+        justify-content: center;
+        gap: 14px;
         z-index: 9998;
-        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.85);
-        width: max-content;
-        max-width: 90vw;
-        text-align: left;
-        line-height: 1.35;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+        width: 90vw;
+        max-width: 410px;
+        min-height: 165px;
+        text-align: center;
+        line-height: 1.45;
+        box-sizing: border-box;
       }
       .rotate-icon {
         display: inline-block;
-        font-size: 22px;
+        font-size: 38px;
         color: #E5C158;
         flex-shrink: 0;
         animation: tiltPhone 1.6s infinite ease-in-out;
@@ -371,7 +366,7 @@
     <!-- Οδηγία Περιστροφής σε Οριζόντια Προβολή (Σμύρνη) -->
     <div id="rotatePrompt">
       <span class="rotate-icon">⟳</span>
-      <span>Γυρίστε το κινητό οριζόντια<br>για καλύτερη προβολή 16:9</span>
+      <span>Γυρίστε το κινητό οριζόντια<br>για καλύτερη προβολή</span>
     </div>
 
     <!-- Ηχητικό έκθεμα: Νέα Ζωή -->
@@ -531,18 +526,35 @@
       let cameraStartedAt = 0;
       let neaZoiTimer = null;
 
-      function updateRotatePromptVisibility() {
-        if (activeMedia === videoSmirni && !videoSmirni.ended) {
-          const isPortrait = window.innerHeight > window.innerWidth;
-          rotatePrompt.style.display = isPortrait ? 'flex' : 'none';
-        } else {
+      function isLandscapeMode() {
+        return window.innerWidth > window.innerHeight;
+      }
+
+      function syncSmirniOrientationState() {
+        if (activeMedia !== videoSmirni || videoSmirni.ended) {
           rotatePrompt.style.display = 'none';
+          return;
+        }
+
+        if (isLandscapeMode()) {
+          rotatePrompt.style.display = 'none';
+          videoOverlayContainer.classList.add('smirni-wide');
+          videoSmirni.style.display = 'block';
+          videoOverlayContainer.style.display = 'block';
+          ensureMediaLoadedAndPlay(videoSmirni);
+          pausePlayBtn.textContent = '❚❚';
+        } else {
+          videoSmirni.pause();
+          videoOverlayContainer.style.display = 'none';
+          videoSmirni.style.display = 'none';
+          rotatePrompt.style.display = 'flex';
+          pausePlayBtn.textContent = '▶';
         }
       }
 
-      window.addEventListener('resize', updateRotatePromptVisibility);
+      window.addEventListener('resize', syncSmirniOrientationState);
       window.addEventListener('orientationchange', () => {
-        setTimeout(updateRotatePromptVisibility, 150);
+        setTimeout(syncSmirniOrientationState, 150);
       });
 
       function clearNeaZoiTimer() {
@@ -583,12 +595,8 @@
       function show2DVideo(videoEl) {
         audioStoryCard.style.display = 'none';
         hideAllOverlayVideos();
-        if (videoEl === videoSmirni) {
-          videoOverlayContainer.classList.add('smirni-wide');
-        }
         videoEl.style.display = 'block';
         videoOverlayContainer.style.display = 'block';
-        updateRotatePromptVisibility();
       }
 
       function returnToScanState(finishedMedia) {
@@ -674,7 +682,6 @@
         pausePlayBtn.textContent = '❚❚';
 
         updateStateFn();
-        ensureMediaLoadedAndPlay(videoEl);
         markExhibitAsVisited(boxIndex);
       }
 
@@ -695,14 +702,16 @@
           bottomContainer.style.display = 'flex';
           show2DVideo(videoGamos);
         }
+        ensureMediaLoadedAndPlay(videoGamos);
       }
 
       function updateSmirniState() {
         if (activeMedia !== videoSmirni || videoSmirni.ended) return;
+        audioStoryCard.style.display = 'none';
         infoCard.style.display = 'none';
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
-        show2DVideo(videoSmirni);
+        syncSmirniOrientationState();
       }
 
       function updatePappousState() {
@@ -729,6 +738,7 @@
           equalizerBar.style.display = 'none';
           show2DVideo(videoPappous);
         }
+        ensureMediaLoadedAndPlay(videoPappous);
       }
 
       function updatePoulosState() {
@@ -737,6 +747,7 @@
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
         show2DVideo(videoPoulos);
+        ensureMediaLoadedAndPlay(videoPoulos);
       }
 
       function updateFiliaState() {
@@ -756,6 +767,7 @@
           bottomContainer.style.display = 'flex';
           show2DVideo(videoFilia);
         }
+        ensureMediaLoadedAndPlay(videoFilia);
       }
 
       function updateRaptomixaniState() {
@@ -764,6 +776,7 @@
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
         show2DVideo(videoRaptomixani);
+        ensureMediaLoadedAndPlay(videoRaptomixani);
       }
 
       videoPappous.addEventListener('timeupdate', updatePappousState);
@@ -772,6 +785,10 @@
 
       pausePlayBtn.addEventListener('click', () => {
         if (!activeMedia) return;
+        if (activeMedia === videoSmirni && !isLandscapeMode()) {
+          syncSmirniOrientationState();
+          return;
+        }
         if (activeMedia.paused) {
           ensureMediaLoadedAndPlay(activeMedia);
           pausePlayBtn.textContent = '❚❚';
