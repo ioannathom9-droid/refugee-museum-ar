@@ -95,6 +95,9 @@
 
       /* Ειδική 16:9 προσαρμογή για τη Σμύρνη */
       #videoOverlayContainer.smirni-wide {
+        top: 39%;
+        width: 92vw;
+        max-width: 440px;
         aspect-ratio: 16 / 9;
       }
       #videoOverlayContainer.smirni-wide video {
@@ -106,7 +109,7 @@
         #videoOverlayContainer.smirni-wide {
           top: 44%;
           width: 78vw;
-          max-width: 680px;
+          max-width: 720px;
           max-height: 70vh;
         }
         #videoOverlayContainer.smirni-wide video {
@@ -117,31 +120,32 @@
       /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (μόνο για Σμύρνη) */
       #rotatePrompt {
         position: fixed;
-        top: 12px;
+        top: calc(39% - 142px);
         left: 50%;
         transform: translateX(-50%);
-        background-color: rgba(45, 35, 33, 0.96);
+        background-color: rgba(45, 35, 33, 0.98);
         color: #FFFFFF;
-        border: 1.5px solid #E5C158;
-        border-radius: 24px;
-        padding: 9px 18px;
-        font-size: 13.5px;
-        font-weight: 600;
+        border: 2px solid #E5C158;
+        border-radius: 18px;
+        padding: 11px 18px;
+        font-size: 14.5px;
+        font-weight: 700;
         display: none;
         align-items: center;
-        gap: 9px;
+        gap: 10px;
         z-index: 9998;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.85);
         width: max-content;
-        max-width: 88vw;
-        text-align: center;
-        line-height: 1.3;
+        max-width: 90vw;
+        text-align: left;
+        line-height: 1.35;
       }
       .rotate-icon {
         display: inline-block;
-        font-size: 17px;
+        font-size: 22px;
         color: #E5C158;
-        animation: tiltPhone 1.8s infinite ease-in-out;
+        flex-shrink: 0;
+        animation: tiltPhone 1.6s infinite ease-in-out;
       }
       @keyframes tiltPhone {
         0%, 100% { transform: rotate(0deg); }
@@ -366,8 +370,8 @@
 
     <!-- Οδηγία Περιστροφής σε Οριζόντια Προβολή (Σμύρνη) -->
     <div id="rotatePrompt">
-      <span class="rotate-icon">📱</span>
-      <span>Γυρίστε το κινητό οριζόντια για πλήρη προβολή 16:9</span>
+      <span class="rotate-icon">⟳</span>
+      <span>Γυρίστε το κινητό οριζόντια<br>για καλύτερη προβολή 16:9</span>
     </div>
 
     <!-- Ηχητικό έκθεμα: Νέα Ζωή -->
@@ -390,7 +394,7 @@
     <!-- Σταθερό 2D Overlay Βίντεο -->
     <div id="videoOverlayContainer">
       <video id="videoGamos" src="gamos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
-      <video id="videoSmirni" src="Smirni.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
+      <video id="videoSmirni" src="Smirni.mp4" preload="metadata" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPappous" src="pappous.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPoulos" src="poulos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoFilia" src="filia.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
