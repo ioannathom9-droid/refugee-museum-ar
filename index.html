@@ -242,9 +242,14 @@
       #pausePlayBtn, #closeActiveBtn {
         background-color: #9A2B27; color: white; border: 2px solid #C49B55; border-radius: 50%;
         width: 52px; height: 52px; font-size: 20px; font-weight: bold; cursor: pointer;
-        display: flex; align-items: center; justify-content: center;
+        display: none; align-items: center; justify-content: center;
         box-shadow: 0 4px 15px rgba(0,0,0,0.5), 0 0 10px rgba(196,155,85,0.4);
         flex-shrink: 0;
+      }
+
+      body.has-active-media #pausePlayBtn,
+      body.has-active-media #closeActiveBtn {
+        display: flex;
       }
 
       #bottomTray {
@@ -541,6 +546,11 @@
       let cameraStartedAt = 0;
       let neaZoiTimer = null;
 
+      function setActiveMediaState(mediaEl) {
+        activeMedia = mediaEl;
+        document.body.classList.toggle('has-active-media', Boolean(mediaEl));
+      }
+
       function isLandscapeMode() {
         return window.innerWidth > window.innerHeight;
       }
@@ -643,10 +653,10 @@
 
         infoCard.style.display = 'none';
         equalizerBar.style.display = 'none';
-        bottomContainer.style.display = 'none';
+        bottomContainer.style.display = 'flex';
         pausePlayBtn.textContent = '❚❚';
 
-        activeMedia = null;
+        setActiveMediaState(null);
         activeStartedAt = 0;
 
         scanReticle.style.display = 'block';
@@ -666,7 +676,7 @@
           if ((Date.now() - cameraStartedAt) < 1500) return;
 
           stopOtherMedia(audioNeaZoi);
-          activeMedia = audioNeaZoi;
+          setActiveMediaState(audioNeaZoi);
           activeStartedAt = Date.now();
 
           hideAllOverlayVideos();
@@ -699,7 +709,7 @@
         }
 
         stopOtherMedia(videoEl);
-        activeMedia = videoEl;
+        setActiveMediaState(videoEl);
         activeStartedAt = Date.now();
 
         scanReticle.style.display = 'none';
@@ -834,6 +844,7 @@
         welcomeScreen.style.display = 'none';
         scanReticle.style.display = 'block';
         scanText.style.display = 'block';
+        bottomContainer.style.display = 'flex';
         cameraStartedAt = Date.now();
 
         if (videoRaptomixani.readyState === 0) {
