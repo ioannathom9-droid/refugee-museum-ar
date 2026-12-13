@@ -93,6 +93,61 @@
         object-fit: contain;
       }
 
+      /* Ειδική 16:9 προσαρμογή για τη Σμύρνη */
+      #videoOverlayContainer.smirni-wide {
+        aspect-ratio: 16 / 9;
+      }
+      #videoOverlayContainer.smirni-wide video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      @media (orientation: landscape) {
+        #videoOverlayContainer.smirni-wide {
+          top: 44%;
+          width: 78vw;
+          max-width: 680px;
+          max-height: 70vh;
+        }
+        #videoOverlayContainer.smirni-wide video {
+          max-height: 70vh;
+        }
+      }
+
+      /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (μόνο για Σμύρνη) */
+      #rotatePrompt {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(45, 35, 33, 0.96);
+        color: #FFFFFF;
+        border: 1.5px solid #E5C158;
+        border-radius: 24px;
+        padding: 9px 18px;
+        font-size: 13.5px;
+        font-weight: 600;
+        display: none;
+        align-items: center;
+        gap: 9px;
+        z-index: 9998;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+        width: max-content;
+        max-width: 88vw;
+        text-align: center;
+        line-height: 1.3;
+      }
+      .rotate-icon {
+        display: inline-block;
+        font-size: 17px;
+        color: #E5C158;
+        animation: tiltPhone 1.8s infinite ease-in-out;
+      }
+      @keyframes tiltPhone {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(-90deg); }
+      }
+
       /* Κάρτα Ακρόασης για Ηχητικά Εκθέματα (Νέα Ζωή) */
       #audioStoryCard {
         position: fixed;
@@ -309,6 +364,12 @@
     <div id="scanReticle"></div>
     <div id="scanText">Στρέψτε την κάμερα σε ένα από τα<br>7 οπτικά σχέδια της εφαρμογής</div>
 
+    <!-- Οδηγία Περιστροφής σε Οριζόντια Προβολή (Σμύρνη) -->
+    <div id="rotatePrompt">
+      <span class="rotate-icon">📱</span>
+      <span>Γυρίστε το κινητό οριζόντια για πλήρη προβολή 16:9</span>
+    </div>
+
     <!-- Ηχητικό έκθεμα: Νέα Ζωή -->
     <audio id="audioNeaZoi" src="nea-zoi.mp3" preload="none" playsinline></audio>
 
@@ -329,6 +390,7 @@
     <!-- Σταθερό 2D Overlay Βίντεο -->
     <div id="videoOverlayContainer">
       <video id="videoGamos" src="gamos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
+      <video id="videoSmirni" src="Smirni.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPappous" src="pappous.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoPoulos" src="poulos.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
       <video id="videoFilia" src="filia.mp4" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></video>
@@ -393,7 +455,7 @@
 
       <a-entity mindar-image-target="targetIndex: 0" id="target-neazoi"></a-entity>
       <a-entity mindar-image-target="targetIndex: 1" id="target-gamos"></a-entity>
-      <a-entity mindar-image-target="targetIndex: 2"></a-entity>
+      <a-entity mindar-image-target="targetIndex: 2" id="target-smirni"></a-entity>
       <a-entity mindar-image-target="targetIndex: 3" id="target-pappous"></a-entity>
       <a-entity mindar-image-target="targetIndex: 4" id="target-poulos"></a-entity>
       <a-entity mindar-image-target="targetIndex: 5" id="target-filia"></a-entity>
@@ -404,6 +466,7 @@
       const welcomeScreen = document.getElementById('welcomeScreen');
       const startBtn = document.getElementById('startBtn');
       const videoOverlayContainer = document.getElementById('videoOverlayContainer');
+      const rotatePrompt = document.getElementById('rotatePrompt');
       const audioStoryCard = document.getElementById('audioStoryCard');
       const infoCard = document.getElementById('infoCard');
       const bottomContainer = document.getElementById('bottomContainer');
@@ -420,6 +483,7 @@
       const allMediaElements = [
         document.querySelector('#audioNeaZoi'),
         document.querySelector('#videoGamos'),
+        document.querySelector('#videoSmirni'),
         document.querySelector('#videoPappous'),
         document.querySelector('#videoPoulos'),
         document.querySelector('#videoFilia'),
@@ -428,6 +492,7 @@
 
       const allOverlayVideos = [
         document.querySelector('#videoGamos'),
+        document.querySelector('#videoSmirni'),
         document.querySelector('#videoPappous'),
         document.querySelector('#videoPoulos'),
         document.querySelector('#videoFilia'),
@@ -439,6 +504,9 @@
 
       const targetGamos = document.querySelector('#target-gamos');
       const videoGamos = document.querySelector('#videoGamos');
+
+      const targetSmirni = document.querySelector('#target-smirni');
+      const videoSmirni = document.querySelector('#videoSmirni');
 
       const targetPoulos = document.querySelector('#target-poulos');
       const videoPoulos = document.querySelector('#videoPoulos');
@@ -458,6 +526,20 @@
       let activeStartedAt = 0;
       let cameraStartedAt = 0;
       let neaZoiTimer = null;
+
+      function updateRotatePromptVisibility() {
+        if (activeMedia === videoSmirni && !videoSmirni.ended) {
+          const isPortrait = window.innerHeight > window.innerWidth;
+          rotatePrompt.style.display = isPortrait ? 'flex' : 'none';
+        } else {
+          rotatePrompt.style.display = 'none';
+        }
+      }
+
+      window.addEventListener('resize', updateRotatePromptVisibility);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(updateRotatePromptVisibility, 150);
+      });
 
       function clearNeaZoiTimer() {
         if (neaZoiTimer) {
@@ -491,13 +573,18 @@
         allOverlayVideos.forEach(vid => {
           vid.style.display = 'none';
         });
+        videoOverlayContainer.classList.remove('smirni-wide');
       }
 
       function show2DVideo(videoEl) {
         audioStoryCard.style.display = 'none';
         hideAllOverlayVideos();
+        if (videoEl === videoSmirni) {
+          videoOverlayContainer.classList.add('smirni-wide');
+        }
         videoEl.style.display = 'block';
         videoOverlayContainer.style.display = 'block';
+        updateRotatePromptVisibility();
       }
 
       function returnToScanState(finishedMedia) {
@@ -514,6 +601,7 @@
         hideAllOverlayVideos();
         videoOverlayContainer.style.display = 'none';
         audioStoryCard.style.display = 'none';
+        rotatePrompt.style.display = 'none';
 
         infoCard.style.display = 'none';
         equalizerBar.style.display = 'none';
@@ -545,6 +633,7 @@
 
           hideAllOverlayVideos();
           videoOverlayContainer.style.display = 'none';
+          rotatePrompt.style.display = 'none';
           infoCard.style.display = 'none';
           equalizerBar.style.display = 'none';
 
@@ -602,6 +691,14 @@
           bottomContainer.style.display = 'flex';
           show2DVideo(videoGamos);
         }
+      }
+
+      function updateSmirniState() {
+        if (activeMedia !== videoSmirni || videoSmirni.ended) return;
+        infoCard.style.display = 'none';
+        equalizerBar.style.display = 'none';
+        bottomContainer.style.display = 'flex';
+        show2DVideo(videoSmirni);
       }
 
       function updatePappousState() {
@@ -711,6 +808,12 @@
         handleVideoTargetDetected(videoGamos, 1, updateGamosState);
       });
       targetGamos.addEventListener('targetLost', () => {});
+
+      // 2: Σμύρνη
+      targetSmirni.addEventListener('targetFound', () => {
+        handleVideoTargetDetected(videoSmirni, 2, updateSmirniState);
+      });
+      targetSmirni.addEventListener('targetLost', () => {});
 
       // 3: Παππούς
       targetPappous.addEventListener('targetFound', () => {
