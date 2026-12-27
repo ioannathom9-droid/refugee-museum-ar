@@ -544,6 +544,7 @@
       let activeStartedAt = 0;
       let cameraStartedAt = 0;
       let neaZoiTimer = null;
+      let userPausedMedia = null;
 
       function setActiveMediaState(mediaEl) {
         activeMedia = mediaEl;
@@ -574,8 +575,10 @@
           document.body.classList.add('smirni-clean-fullscreen');
           videoSmirni.style.display = 'block';
           videoOverlayContainer.style.display = 'block';
-          ensureMediaLoadedAndPlay(videoSmirni);
-          pausePlayBtn.textContent = '❚❚';
+          if (userPausedMedia !== videoSmirni && videoSmirni.paused) {
+            ensureMediaLoadedAndPlay(videoSmirni);
+          }
+          pausePlayBtn.textContent = videoSmirni.paused ? '▶' : '❚❚';
         } else {
           clearSmirniFullscreenMode();
           videoSmirni.pause();
@@ -636,6 +639,7 @@
 
       function returnToScanState(finishedMedia) {
         clearNeaZoiTimer();
+        userPausedMedia = null;
         if (finishedMedia) {
           finishedMedia.pause();
           finishedMedia.currentTime = 0;
@@ -662,8 +666,6 @@
         scanText.style.display = 'block';
       }
 
-      // Η Νέα Ζωή δεν ενεργοποιείται στα πρώτα 1500ms από την εκκίνηση της κάμερας
-      // και απαιτεί 1000ms σταθερότητας χωρίς να εμφανιστεί άλλο target
       function scheduleNeaZoi() {
         if (activeMedia && !activeMedia.ended) return;
         if ((Date.now() - cameraStartedAt) < 1500) return;
@@ -674,6 +676,7 @@
           if (activeMedia && !activeMedia.ended) return;
           if ((Date.now() - cameraStartedAt) < 1500) return;
 
+          userPausedMedia = null;
           stopOtherMedia(audioNeaZoi);
           setActiveMediaState(audioNeaZoi);
           activeStartedAt = Date.now();
@@ -707,6 +710,7 @@
           return;
         }
 
+        userPausedMedia = null;
         stopOtherMedia(videoEl);
         setActiveMediaState(videoEl);
         activeStartedAt = Date.now();
@@ -737,7 +741,9 @@
           bottomContainer.style.display = 'flex';
           show2DVideo(videoGamos);
         }
-        ensureMediaLoadedAndPlay(videoGamos);
+        if (userPausedMedia !== videoGamos && videoGamos.paused) {
+          ensureMediaLoadedAndPlay(videoGamos);
+        }
       }
 
       function updateSmirniState() {
@@ -772,7 +778,9 @@
           equalizerBar.style.display = 'none';
           show2DVideo(videoPappous);
         }
-        ensureMediaLoadedAndPlay(videoPappous);
+        if (userPausedMedia !== videoPappous && videoPappous.paused) {
+          ensureMediaLoadedAndPlay(videoPappous);
+        }
       }
 
       function updatePoulosState() {
@@ -781,7 +789,9 @@
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
         show2DVideo(videoPoulos);
-        ensureMediaLoadedAndPlay(videoPoulos);
+        if (userPausedMedia !== videoPoulos && videoPoulos.paused) {
+          ensureMediaLoadedAndPlay(videoPoulos);
+        }
       }
 
       function updateFiliaState() {
@@ -801,7 +811,9 @@
           bottomContainer.style.display = 'flex';
           show2DVideo(videoFilia);
         }
-        ensureMediaLoadedAndPlay(videoFilia);
+        if (userPausedMedia !== videoFilia && videoFilia.paused) {
+          ensureMediaLoadedAndPlay(videoFilia);
+        }
       }
 
       function updateRaptomixaniState() {
@@ -810,7 +822,9 @@
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
         show2DVideo(videoRaptomixani);
-        ensureMediaLoadedAndPlay(videoRaptomixani);
+        if (userPausedMedia !== videoRaptomixani && videoRaptomixani.paused) {
+          ensureMediaLoadedAndPlay(videoRaptomixani);
+        }
       }
 
       videoPappous.addEventListener('timeupdate', updatePappousState);
@@ -824,9 +838,11 @@
           return;
         }
         if (activeMedia.paused) {
+          userPausedMedia = null;
           ensureMediaLoadedAndPlay(activeMedia);
           pausePlayBtn.textContent = '❚❚';
         } else {
+          userPausedMedia = activeMedia;
           activeMedia.pause();
           pausePlayBtn.textContent = '▶';
         }
