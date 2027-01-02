@@ -72,7 +72,7 @@
         width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain;
       }
 
-      /* Εικονική πλήρης οθόνη 90° μόνο για τη Σμύρνη σε κάθετο κινητό */
+      /* Εικονική πλήρης οθόνη 90° μόνο στο βίντεο της Σμύρνης */
       #videoOverlayContainer.smirni-virtual-fullscreen {
         top: 50%; left: 50%; width: 100dvh; height: 100vw;
         max-width: none; max-height: none;
@@ -123,7 +123,7 @@
         display: none !important;
       }
 
-      /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (όταν είναι όρθιο στη Σμύρνη) */
+      /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (πάντα όρθιο, χωρίς κλίση) */
       #rotatePrompt {
         position: fixed; top: 48%; left: 50%; transform: translate(-50%, -50%);
         background-color: rgba(45, 35, 33, 0.98); color: #FFFFFF;
@@ -132,13 +132,6 @@
         align-items: center; justify-content: center; gap: 14px; z-index: 9998;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9); width: 90vw; max-width: 410px;
         min-height: 175px; text-align: center; line-height: 1.45; box-sizing: border-box;
-      }
-      /* Οριζόντια παρουσίαση της κάρτας αν μείνει ορατή σε landscape */
-      #rotatePrompt.landscape-card {
-        width: 78dvh;
-        max-width: 520px;
-        min-height: 160px;
-        transform: translate(-50%, -50%) rotate(-90deg);
       }
       .rotate-icon {
         display: inline-block; font-size: 38px; color: #E5C158; flex-shrink: 0;
@@ -502,7 +495,6 @@
           smirniPromptTimer = null;
         }
         rotatePrompt.classList.remove('show-virtual-btn');
-        rotatePrompt.classList.remove('landscape-card');
       }
 
       function hideVirtualHud() {
@@ -540,9 +532,7 @@
           return;
         }
 
-        const landscape = isLandscapeMode();
-
-        if (landscape) {
+        if (isLandscapeMode()) {
           resetRotatePromptState();
           smirniVirtualActive = false;
           rotatePrompt.style.display = 'none';
@@ -573,7 +563,6 @@
           videoOverlayContainer.style.display = 'none';
           videoSmirni.style.display = 'none';
           bottomContainer.style.display = 'flex';
-          rotatePrompt.classList.toggle('landscape-card', window.innerWidth > window.innerHeight);
           rotatePrompt.style.display = 'flex';
           pausePlayBtn.textContent = '▶';
 
@@ -581,7 +570,6 @@
             smirniPromptTimer = setTimeout(() => {
               smirniPromptTimer = null;
               if (activeMedia === videoSmirni && !videoSmirni.ended && !isLandscapeMode() && !smirniVirtualActive) {
-                rotatePrompt.classList.toggle('landscape-card', window.innerWidth > window.innerHeight);
                 rotatePrompt.classList.add('show-virtual-btn');
               }
             }, 2500);
