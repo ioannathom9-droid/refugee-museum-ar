@@ -20,25 +20,16 @@
         overflow-y: auto; padding: 10px 20px 18px 20px; box-sizing: border-box;
       }
 
-      .header-section {
-        text-align: center; color: #fff; width: 100%; margin-top: 0;
-      }
-      .header-section img {
-        width: 86px; height: auto; margin-bottom: 4px;
-      }
-      .header-section h2 {
-        font-size: 20px; line-height: 1.25; margin: 2px 0; font-weight: bold;
-      }
+      .header-section { text-align: center; color: #fff; width: 100%; margin-top: 0; }
+      .header-section img { width: 86px; height: auto; margin-bottom: 4px; }
+      .header-section h2 { font-size: 20px; line-height: 1.25; margin: 2px 0; font-weight: bold; }
       .badge-box {
-        border: none; border-radius: 0; padding: 0;
-        display: block; color: #EEDDBB; font-size: 13.5px; font-weight: 500;
+        border: none; border-radius: 0; padding: 0; display: block;
+        color: #EEDDBB; font-size: 13.5px; font-weight: 500;
         margin-top: 22px; background-color: transparent; text-align: center; line-height: 1.35;
       }
 
-      .features-wrapper {
-        width: 100%; max-width: 395px; display: flex; flex-direction: column; gap: 13px;
-        margin: 6px 0;
-      }
+      .features-wrapper { width: 100%; max-width: 395px; display: flex; flex-direction: column; gap: 13px; margin: 6px 0; }
       .feature-card {
         background-color: #2D2321; border: 1.5px solid #3d312e; border-radius: 15px;
         padding: 12px 15px; width: 100%; box-sizing: border-box;
@@ -46,127 +37,81 @@
       }
       .feature-icon {
         width: 42px; height: 42px; background-color: #C49B55; border-radius: 11px;
-        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        font-size: 20px;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px;
       }
-      .feature-text h3 {
-        color: #fff; font-size: 17px; margin: 0 0 3px 0; font-weight: bold;
-      }
-      .feature-text p {
-        color: #E2DCD6; font-size: 13.5px; margin: 0; line-height: 1.3;
-      }
+      .feature-text h3 { color: #fff; font-size: 17px; margin: 0 0 3px 0; font-weight: bold; }
+      .feature-text p { color: #E2DCD6; font-size: 13.5px; margin: 0; line-height: 1.3; }
 
-      .cta-container {
-        text-align: center; width: 100%; max-width: 395px; margin-bottom: 8px;
-      }
+      .cta-container { text-align: center; width: 100%; max-width: 395px; margin-bottom: 8px; }
       #startBtn {
         background-color: #9A2B27; color: #fff; font-size: 18px; font-weight: bold;
         padding: 15px 24px; width: 100%; border: 1.5px solid #C49B55; border-radius: 38px;
         cursor: pointer; box-shadow: 0 5px 18px rgba(0,0,0,0.45);
       }
-      .cta-subtext {
-        color: #E2DCD6; font-size: 12px; margin-top: 8px; line-height: 1.3;
-      }
+      .cta-subtext { color: #E2DCD6; font-size: 12px; margin-top: 8px; line-height: 1.3; }
 
       /* Σταθερό 2D Πλαίσιο Προβολής Βίντεο */
       #videoOverlayContainer {
-        position: fixed;
-        top: 41%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 88vw;
-        max-width: 390px;
-        max-height: 68vh;
-        border: 2.5px solid #C49B55;
-        border-radius: 16px;
-        overflow: hidden;
-        background-color: #000;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
-        z-index: 9995;
-        display: none;
+        position: fixed; top: 41%; left: 50%; transform: translate(-50%, -50%);
+        width: 88vw; max-width: 390px; max-height: 68vh;
+        border: 2.5px solid #C49B55; border-radius: 16px; overflow: hidden;
+        background-color: #000; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+        z-index: 9995; display: none;
       }
       #videoOverlayContainer video {
-        width: 100%;
-        height: auto;
-        max-height: 68vh;
-        display: none;
-        object-fit: contain;
+        width: 100%; height: auto; max-height: 68vh; display: none; object-fit: contain;
       }
 
       /* Αυτόματη Πλήρης Οθόνη για τη Σμύρνη σε οριζόντιο προσανατολισμό */
       #videoOverlayContainer.smirni-auto-fullscreen {
-        top: 0;
-        left: 0;
-        transform: none;
-        width: 100vw;
-        height: 100dvh;
-        max-width: none;
-        max-height: none;
-        border: none;
-        border-radius: 0;
-        z-index: 25000;
-        background-color: #000;
+        top: 0; left: 0; transform: none; width: 100vw; height: 100dvh;
+        max-width: none; max-height: none; border: none; border-radius: 0;
+        z-index: 25000; background-color: #000;
       }
       #videoOverlayContainer.smirni-auto-fullscreen video {
-        width: 100%;
-        height: 100%;
-        max-width: none;
-        max-height: none;
-        object-fit: contain;
+        width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain;
       }
 
-      /* Εικονική περιστροφή 90° (fallback για κλειδωμένο portrait) */
+      /* Εικονική πλήρης οθόνη 90° μόνο για τη Σμύρνη σε κάθετο κινητό */
       #videoOverlayContainer.smirni-virtual-fullscreen {
-        top: 50%;
-        left: 50%;
-        width: 100dvh;
-        height: 100vw;
-        max-width: none;
-        max-height: none;
+        top: 50%; left: 50%; width: 100dvh; height: 100vw;
+        max-width: none; max-height: none;
         transform: translate(-50%, -50%) rotate(90deg);
-        border: none;
-        border-radius: 0;
-        z-index: 25000;
-        background-color: #000;
+        border: none; border-radius: 0; z-index: 25000; background-color: #000;
       }
       #videoOverlayContainer.smirni-virtual-fullscreen video {
-        width: 100%;
-        height: 100%;
-        max-width: none;
-        max-height: none;
-        object-fit: contain;
+        width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain;
       }
 
-      #smirniRotatedControls {
+      /* Κρυμμένη μπάρα ελέγχου που εμφανίζεται μόνο με πάτημα στο βίντεο */
+      #smirniVirtualHud {
         position: fixed;
-        top: 50%;
-        right: 14px;
-        transform: translateY(-50%) rotate(90deg);
+        top: 22px;
+        left: 50%;
+        transform: translateX(-50%);
         display: none;
-        flex-direction: column;
         gap: 12px;
         z-index: 26000;
+        background: rgba(25, 20, 18, 0.85);
+        padding: 8px 14px;
+        border-radius: 26px;
+        border: 1.5px solid #C49B55;
       }
-      body.smirni-virtual-active #smirniRotatedControls {
+      body.smirni-virtual-active.show-virtual-hud #smirniVirtualHud {
         display: flex;
       }
-      #smirniRotatedControls button {
-        background-color: rgba(154, 43, 39, 0.92);
+      #smirniVirtualHud button {
+        background-color: #9A2B27;
         color: #fff;
-        border: 2px solid #C49B55;
-        border-radius: 50%;
-        width: 48px;
-        height: 48px;
-        font-size: 18px;
-        font-weight: bold;
+        border: 1.5px solid #C49B55;
+        border-radius: 18px;
+        padding: 8px 14px;
+        font-size: 13.5px;
+        font-weight: 700;
         cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
       }
 
-      /* Απόκρυψη κουμπιών και συλλογής όσο παίζει η Σμύρνη σε πλήρη οθόνη */
+      /* Καθαρή οθόνη κατά την αναπαραγωγή της Σμύρνης */
       body.smirni-clean-fullscreen #bottomContainer,
       body.smirni-clean-fullscreen #scanReticle,
       body.smirni-clean-fullscreen #scanText,
@@ -180,83 +125,41 @@
 
       /* Μήνυμα Οδηγίας Οριζόντιας Προβολής (όταν είναι όρθιο στη Σμύρνη) */
       #rotatePrompt {
-        position: fixed;
-        top: 48%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background-color: rgba(45, 35, 33, 0.98);
-        color: #FFFFFF;
-        border: 2.5px solid #E5C158;
-        border-radius: 24px;
-        padding: 26px 24px;
-        font-size: 19px;
-        font-weight: 700;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-        z-index: 9998;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
-        width: 90vw;
-        max-width: 410px;
-        min-height: 165px;
-        text-align: center;
-        line-height: 1.45;
-        box-sizing: border-box;
+        position: fixed; top: 48%; left: 50%; transform: translate(-50%, -50%);
+        background-color: rgba(45, 35, 33, 0.98); color: #FFFFFF;
+        border: 2.5px solid #E5C158; border-radius: 24px; padding: 26px 24px;
+        font-size: 18px; font-weight: 700; display: none; flex-direction: column;
+        align-items: center; justify-content: center; gap: 14px; z-index: 9998;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9); width: 90vw; max-width: 410px;
+        min-height: 175px; text-align: center; line-height: 1.45; box-sizing: border-box;
       }
       .rotate-icon {
-        display: inline-block;
-        font-size: 38px;
-        color: #E5C158;
-        flex-shrink: 0;
+        display: inline-block; font-size: 38px; color: #E5C158; flex-shrink: 0;
         animation: tiltPhone 1.6s infinite ease-in-out;
       }
       @keyframes tiltPhone {
         0%, 100% { transform: rotate(0deg); }
         50% { transform: rotate(-90deg); }
       }
-      #rotateSmirniBtn {
-        margin-top: 4px;
-        background-color: #9A2B27;
-        color: #fff;
-        border: 1.5px solid #C49B55;
-        border-radius: 22px;
-        padding: 11px 18px;
-        font-size: 14.5px;
-        font-weight: 700;
-        cursor: pointer;
+      #playSmirniVirtualBtn {
+        background-color: #9A2B27; color: #fff; border: 1.5px solid #C49B55;
+        border-radius: 24px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer;
       }
 
       /* Κάρτα Ακρόασης για Ηχητικά Εκθέματα (Νέα Ζωή) */
       #audioStoryCard {
-        position: fixed;
-        top: 41%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 88vw;
-        max-width: 390px;
-        background-color: rgba(45, 35, 33, 0.96);
-        color: #fff;
-        padding: 24px 20px;
-        border-radius: 18px;
-        border: 2px solid #C49B55;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85);
-        z-index: 9996;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 16px;
-        box-sizing: border-box;
+        position: fixed; top: 41%; left: 50%; transform: translate(-50%, -50%);
+        width: 88vw; max-width: 390px; background-color: rgba(45, 35, 33, 0.96);
+        color: #fff; padding: 24px 20px; border-radius: 18px; border: 2px solid #C49B55;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85); z-index: 9996;
+        display: none; flex-direction: column; align-items: center; text-align: center;
+        gap: 16px; box-sizing: border-box;
       }
-
       .audio-title { margin: 0; font-size: 20px; color: #fff; }
       .audio-prompt { margin: 0; font-size: 15px; line-height: 1.55; color: #E2DCD6; font-style: italic; }
       .audio-card-eq {
-        display: flex; align-items: center; gap: 10px;
-        background-color: rgba(25, 20, 18, 0.75); padding: 10px 18px;
-        border-radius: 16px; border: 1px solid rgba(196, 155, 85, 0.45);
+        display: flex; align-items: center; gap: 10px; background-color: rgba(25, 20, 18, 0.75);
+        padding: 10px 18px; border-radius: 16px; border: 1px solid rgba(196, 155, 85, 0.45);
       }
       .audio-card-eq span.eq-label { font-size: 12.5px; color: #EEDDBB; font-weight: 500; }
 
@@ -265,9 +168,8 @@
         position: fixed; top: 32%; left: 50%; transform: translateX(-50%);
         background-color: rgba(45, 35, 33, 0.98); color: #fff; padding: 24px;
         border-radius: 18px; font-size: 16.5px; text-align: center;
-        z-index: 9999; border: 2.5px solid #E5C158;
-        width: 90vw; max-width: 380px; box-shadow: 0 0 30px rgba(0,0,0,0.9);
-        display: none; line-height: 1.6; font-weight: bold;
+        z-index: 9999; border: 2.5px solid #E5C158; width: 90vw; max-width: 380px;
+        box-shadow: 0 0 30px rgba(0,0,0,0.9); display: none; line-height: 1.6; font-weight: bold;
       }
 
       /* ΚΑΤΩ ΜΠΑΡΑ */
@@ -279,26 +181,23 @@
         background-color: #9A2B27; color: white; border: 2px solid #C49B55; border-radius: 50%;
         width: 52px; height: 52px; font-size: 20px; font-weight: bold; cursor: pointer;
         display: none; align-items: center; justify-content: center;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.5), 0 0 10px rgba(196,155,85,0.4);
-        flex-shrink: 0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5), 0 0 10px rgba(196,155,85,0.4); flex-shrink: 0;
       }
       body.has-active-media #pausePlayBtn,
       body.has-active-media #closeActiveBtn { display: flex; }
 
       #bottomTray {
-        background-color: rgba(35, 28, 26, 0.96); padding: 14px 26px;
-        border-radius: 28px; display: flex; align-items: center; justify-content: center;
-        border: 2.5px solid #E5C158; cursor: pointer;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.5), 0 0 12px rgba(229,193,88,0.4);
+        background-color: rgba(35, 28, 26, 0.96); padding: 14px 26px; border-radius: 28px;
+        display: flex; align-items: center; justify-content: center; border: 2.5px solid #E5C158;
+        cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.5), 0 0 12px rgba(229,193,88,0.4);
       }
       .tray-info-text { color: #FFFFFF; font-size: 16px; font-weight: bold; letter-spacing: 0.4px; white-space: nowrap; }
 
       /* Equalizer Bar */
       #equalizerBar {
         position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        background-color: rgba(45, 35, 33, 0.95); padding: 12px 22px;
-        border-radius: 20px; display: none; align-items: center; gap: 10px;
-        z-index: 9999; border: 1.5px solid #C49B55;
+        background-color: rgba(45, 35, 33, 0.95); padding: 12px 22px; border-radius: 20px;
+        display: none; align-items: center; gap: 10px; z-index: 9999; border: 1.5px solid #C49B55;
         box-shadow: 0 6px 22px rgba(0,0,0,0.65);
       }
       .equalizer { display: flex; align-items: flex-end; gap: 4px; height: 18px; }
@@ -315,9 +214,9 @@
       /* MODAL (3-1-3) */
       #exhibitsModal {
         position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-        background-color: rgba(25, 20, 18, 0.98); z-index: 20000;
-        display: none; flex-direction: column; padding: 20px; box-sizing: border-box;
-        overflow-y: auto; justify-content: space-between;
+        background-color: rgba(25, 20, 18, 0.98); z-index: 20000; display: none;
+        flex-direction: column; padding: 20px; box-sizing: border-box; overflow-y: auto;
+        justify-content: space-between;
       }
       .modal-header {
         display: flex; justify-content: space-between; align-items: center;
@@ -339,15 +238,13 @@
       }
       .modal-box img { width: 100%; height: 100%; object-fit: cover; }
       .modal-box.visited {
-        opacity: 1; border: 3px solid #E5C158;
-        box-shadow: 0 0 18px rgba(229,193,88,0.9); transform: scale(1.04);
+        opacity: 1; border: 3px solid #E5C158; box-shadow: 0 0 18px rgba(229,193,88,0.9); transform: scale(1.04);
       }
 
       #scanReticle {
         position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%);
         width: 240px; height: 240px; border: 2px solid #C49B55; border-radius: 20px;
-        pointer-events: none; z-index: 9990; box-shadow: 0 0 20px rgba(196, 155, 85, 0.2);
-        display: none;
+        pointer-events: none; z-index: 9990; box-shadow: 0 0 20px rgba(196, 155, 85, 0.2); display: none;
       }
       #scanText {
         position: fixed; top: calc(45% + 132px); left: 50%; transform: translateX(-50%);
@@ -389,7 +286,7 @@
           <div class="feature-icon">🔲</div>
           <div class="feature-text">
             <h3>Ελεύθερη Περιήγηση</h3>
-            <p>Ανακαλύψτε 7 φυσικά εκθέματα (η «Σμύρνη» σε 16:9 οριζόντια).</p>
+            <p>Ανακαλύψτε 7 φυσικά εκθέματα, με όποια σειρά θέλετε.</p>
           </div>
         </div>
       </div>
@@ -408,13 +305,13 @@
     <div id="rotatePrompt">
       <span class="rotate-icon">⟳</span>
       <span>Γυρίστε το κινητό οριζόντια<br>για καλύτερη προβολή</span>
-      <button id="rotateSmirniBtn" type="button">Προβολή με περιστροφή 90°</button>
+      <button id="playSmirniVirtualBtn" type="button">Πάτα εδώ για προβολή σε πλήρη οθόνη</button>
     </div>
 
-    <!-- Κουμπιά ελέγχου στην εικονική περιστροφή -->
-    <div id="smirniRotatedControls">
-      <button id="smirniRotPauseBtn" type="button" title="Παύση / Συνέχεια">❚❚</button>
-      <button id="smirniRotCloseBtn" type="button" title="Κλείσιμο">✕</button>
+    <!-- Κρυμμένη μπάρα ελέγχου στην εικονική προβολή (εμφανίζεται μόνο με πάτημα) -->
+    <div id="smirniVirtualHud">
+      <button id="smirniHudPauseBtn" type="button">Παύση</button>
+      <button id="smirniHudExitBtn" type="button">Έξοδος</button>
     </div>
 
     <!-- Ηχητικό έκθεμα: Νέα Ζωή -->
@@ -513,9 +410,10 @@
       const startBtn = document.getElementById('startBtn');
       const videoOverlayContainer = document.getElementById('videoOverlayContainer');
       const rotatePrompt = document.getElementById('rotatePrompt');
-      const rotateSmirniBtn = document.getElementById('rotateSmirniBtn');
-      const smirniRotPauseBtn = document.getElementById('smirniRotPauseBtn');
-      const smirniRotCloseBtn = document.getElementById('smirniRotCloseBtn');
+      const playSmirniVirtualBtn = document.getElementById('playSmirniVirtualBtn');
+      const smirniVirtualHud = document.getElementById('smirniVirtualHud');
+      const smirniHudPauseBtn = document.getElementById('smirniHudPauseBtn');
+      const smirniHudExitBtn = document.getElementById('smirniHudExitBtn');
       const audioStoryCard = document.getElementById('audioStoryCard');
       const infoCard = document.getElementById('infoCard');
       const bottomContainer = document.getElementById('bottomContainer');
@@ -570,7 +468,8 @@
       let cameraStartedAt = 0;
       let neaZoiTimer = null;
       let userPausedMedia = null;
-      let smirniVirtualLandscape = false;
+      let smirniVirtualActive = false;
+      let hudHideTimer = null;
 
       function setActiveMediaState(mediaEl) {
         activeMedia = mediaEl;
@@ -581,11 +480,29 @@
         return window.innerWidth > window.innerHeight;
       }
 
+      function hideVirtualHud() {
+        document.body.classList.remove('show-virtual-hud');
+        if (hudHideTimer) {
+          clearTimeout(hudHideTimer);
+          hudHideTimer = null;
+        }
+      }
+
+      function showVirtualHudTemporarily() {
+        if (!smirniVirtualActive) return;
+        document.body.classList.add('show-virtual-hud');
+        if (hudHideTimer) clearTimeout(hudHideTimer);
+        hudHideTimer = setTimeout(() => {
+          document.body.classList.remove('show-virtual-hud');
+        }, 3500);
+      }
+
       function clearSmirniFullscreenMode() {
         videoOverlayContainer.classList.remove('smirni-auto-fullscreen');
         videoOverlayContainer.classList.remove('smirni-virtual-fullscreen');
         document.body.classList.remove('smirni-clean-fullscreen');
         document.body.classList.remove('smirni-virtual-active');
+        hideVirtualHud();
       }
 
       function syncSmirniOrientationState() {
@@ -598,7 +515,7 @@
         }
 
         if (isLandscapeMode()) {
-          smirniVirtualLandscape = false;
+          smirniVirtualActive = false;
           rotatePrompt.style.display = 'none';
           clearSmirniFullscreenMode();
           videoOverlayContainer.classList.add('smirni-auto-fullscreen');
@@ -609,19 +526,17 @@
             ensureMediaLoadedAndPlay(videoSmirni);
           }
           pausePlayBtn.textContent = videoSmirni.paused ? '▶' : '❚❚';
-        } else if (smirniVirtualLandscape) {
+        } else if (smirniVirtualActive) {
           rotatePrompt.style.display = 'none';
           clearSmirniFullscreenMode();
-          videoOverlayContainer.classList.add('smirni-virtual-fullscreen');
           document.body.classList.add('smirni-virtual-active');
+          videoOverlayContainer.classList.add('smirni-virtual-fullscreen');
           videoSmirni.style.display = 'block';
           videoOverlayContainer.style.display = 'block';
           if (userPausedMedia !== videoSmirni && videoSmirni.paused) {
             ensureMediaLoadedAndPlay(videoSmirni);
           }
-          const icon = videoSmirni.paused ? '▶' : '❚❚';
-          smirniRotPauseBtn.textContent = icon;
-          pausePlayBtn.textContent = icon;
+          smirniHudPauseBtn.textContent = videoSmirni.paused ? 'Συνέχεια' : 'Παύση';
         } else {
           clearSmirniFullscreenMode();
           videoSmirni.pause();
@@ -633,25 +548,38 @@
         }
       }
 
-      rotateSmirniBtn.addEventListener('click', () => {
-        smirniVirtualLandscape = true;
+      playSmirniVirtualBtn.addEventListener('click', () => {
+        smirniVirtualActive = true;
         userPausedMedia = null;
         syncSmirniOrientationState();
       });
 
-      smirniRotPauseBtn.addEventListener('click', () => {
-        if (videoSmirni.paused) {
-          userPausedMedia = null;
-          ensureMediaLoadedAndPlay(videoSmirni);
-          smirniRotPauseBtn.textContent = '❚❚';
-        } else {
-          userPausedMedia = videoSmirni;
-          videoSmirni.pause();
-          smirniRotPauseBtn.textContent = '▶';
+      videoOverlayContainer.addEventListener('click', () => {
+        if (smirniVirtualActive) {
+          if (document.body.classList.contains('show-virtual-hud')) {
+            hideVirtualHud();
+          } else {
+            showVirtualHudTemporarily();
+          }
         }
       });
 
-      smirniRotCloseBtn.addEventListener('click', () => {
+      smirniHudPauseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (videoSmirni.paused) {
+          userPausedMedia = null;
+          ensureMediaLoadedAndPlay(videoSmirni);
+          smirniHudPauseBtn.textContent = 'Παύση';
+        } else {
+          userPausedMedia = videoSmirni;
+          videoSmirni.pause();
+          smirniHudPauseBtn.textContent = 'Συνέχεια';
+        }
+        showVirtualHudTemporarily();
+      });
+
+      smirniHudExitBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         returnToScanState(videoSmirni);
       });
 
@@ -705,7 +633,7 @@
       function returnToScanState(finishedMedia) {
         clearNeaZoiTimer();
         userPausedMedia = null;
-        smirniVirtualLandscape = false;
+        smirniVirtualActive = false;
         if (finishedMedia) {
           finishedMedia.pause();
           finishedMedia.currentTime = 0;
@@ -724,7 +652,6 @@
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
         pausePlayBtn.textContent = '❚❚';
-        smirniRotPauseBtn.textContent = '❚❚';
 
         setActiveMediaState(null);
         activeStartedAt = 0;
@@ -897,7 +824,7 @@
 
       pausePlayBtn.addEventListener('click', () => {
         if (!activeMedia) return;
-        if (activeMedia === videoSmirni && !isLandscapeMode() && !smirniVirtualLandscape) {
+        if (activeMedia === videoSmirni && !isLandscapeMode() && !smirniVirtualActive) {
           syncSmirniOrientationState();
           return;
         }
