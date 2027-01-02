@@ -142,8 +142,12 @@
         50% { transform: rotate(-90deg); }
       }
       #playSmirniVirtualBtn {
+        display: none;
         background-color: #9A2B27; color: #fff; border: 1.5px solid #C49B55;
         border-radius: 24px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer;
+      }
+      #rotatePrompt.show-virtual-btn #playSmirniVirtualBtn {
+        display: inline-block;
       }
 
       /* Κάρτα Ακρόασης για Ηχητικά Εκθέματα (Νέα Ζωή) */
@@ -304,8 +308,8 @@
     <!-- Οδηγία Περιστροφής σε Οριζόντια Προβολή (Σμύρνη) -->
     <div id="rotatePrompt">
       <span class="rotate-icon">⟳</span>
-      <span>Γυρίστε το κινητό οριζόντια<br>για καλύτερη προβολή</span>
-      <button id="playSmirniVirtualBtn" type="button">Πάτα εδώ για προβολή σε πλήρη οθόνη</button>
+      <span id="rotateHintText">Γυρίστε το κινητό οριζόντια<br>για καλύτερη προβολή</span>
+      <button id="playSmirniVirtualBtn" type="button">Προβολή για πλήρη οθόνη</button>
     </div>
 
     <!-- Κρυμμένη μπάρα ελέγχου στην εικονική προβολή (εμφανίζεται μόνο με πάτημα) -->
@@ -469,6 +473,7 @@
       let neaZoiTimer = null;
       let userPausedMedia = null;
       let smirniVirtualActive = false;
+      let smirniPromptTimer = null;
       let hudHideTimer = null;
 
       function setActiveMediaState(mediaEl) {
@@ -478,6 +483,14 @@
 
       function isLandscapeMode() {
         return window.innerWidth > window.innerHeight;
+      }
+
+      function resetRotatePromptState() {
+        if (smirniPromptTimer) {
+          clearTimeout(smirniPromptTimer);
+          smirniPromptTimer = null;
+        }
+        rotatePrompt.classList.remove('show-virtual-btn');
       }
 
       function hideVirtualHud() {
@@ -509,12 +522,14 @@
         const isSmirniActive = (activeMedia === videoSmirni && !videoSmirni.ended);
 
         if (!isSmirniActive) {
+          resetRotatePromptState();
           rotatePrompt.style.display = 'none';
           clearSmirniFullscreenMode();
           return;
         }
 
         if (isLandscapeMode()) {
+          resetRotatePromptState();
           smirniVirtualActive = false;
           rotatePrompt.style.display = 'none';
           clearSmirniFullscreenMode();
@@ -527,6 +542,7 @@
           }
           pausePlayBtn.textContent = videoSmirni.paused ? '▶' : '❚❚';
         } else if (smirniVirtualActive) {
+          resetRotatePromptState();
           rotatePrompt.style.display = 'none';
           clearSmirniFullscreenMode();
           document.body.classList.add('smirni-virtual-active');
@@ -545,10 +561,20 @@
           bottomContainer.style.display = 'flex';
           rotatePrompt.style.display = 'flex';
           pausePlayBtn.textContent = '▶';
+
+          if (!smirniPromptTimer && !rotatePrompt.classList.contains('show-virtual-btn')) {
+            smirniPromptTimer = setTimeout(() => {
+              smirniPromptTimer = null;
+              if (activeMedia === videoSmirni && !videoSmirni.ended && !isLandscapeMode() && !smirniVirtualActive) {
+                rotatePrompt.classList.add('show-virtual-btn');
+              }
+            }, 2500);
+          }
         }
       }
 
       playSmirniVirtualBtn.addEventListener('click', () => {
+        resetRotatePromptState();
         smirniVirtualActive = true;
         userPausedMedia = null;
         syncSmirniOrientationState();
@@ -632,6 +658,7 @@
 
       function returnToScanState(finishedMedia) {
         clearNeaZoiTimer();
+        resetRotatePromptState();
         userPausedMedia = null;
         smirniVirtualActive = false;
         if (finishedMedia) {
@@ -700,194 +727,4 @@
         }
 
         const neaZoiJustOpened = (activeMedia === audioNeaZoi) && ((Date.now() - activeStartedAt) < 2200);
-        if (activeMedia && !activeMedia.ended && !neaZoiJustOpened) {
-          return;
-        }
-
-        userPausedMedia = null;
-        stopOtherMedia(videoEl);
-        setActiveMediaState(videoEl);
-        activeStartedAt = Date.now();
-
-        scanReticle.style.display = 'none';
-        scanText.style.display = 'none';
-        bottomContainer.style.display = 'flex';
-        pausePlayBtn.textContent = '❚❚';
-
-        updateStateFn();
-        markExhibitAsVisited(boxIndex);
-      }
-
-      function updateGamosState() {
-        if (activeMedia !== videoGamos || videoGamos.ended) return;
-        const currentTime = videoGamos.currentTime;
-        if (currentTime >= 73) {
-          hideAllOverlayVideos();
-          videoOverlayContainer.style.display = 'none';
-          audioStoryCard.style.display = 'none';
-          equalizerBar.style.display = 'flex';
-          bottomContainer.style.display = 'flex';
-          infoCard.style.display = 'none';
-        } else {
-          equalizerBar.style.display = 'none';
-          infoCard.style.display = 'none';
-          bottomContainer.style.display = 'flex';
-          show2DVideo(videoGamos);
-        }
-        if (userPausedMedia !== videoGamos && videoGamos.paused) {
-          ensureMediaLoadedAndPlay(videoGamos);
-        }
-      }
-
-      function updateSmirniState() {
-        if (activeMedia !== videoSmirni || videoSmirni.ended) return;
-        audioStoryCard.style.display = 'none';
-        infoCard.style.display = 'none';
-        equalizerBar.style.display = 'none';
-        syncSmirniOrientationState();
-      }
-
-      function updatePappousState() {
-        if (activeMedia !== videoPappous || videoPappous.ended) return;
-        const currentTime = videoPappous.currentTime;
-        if (currentTime >= 53 && currentTime < 60) {
-          hideAllOverlayVideos();
-          videoOverlayContainer.style.display = 'none';
-          audioStoryCard.style.display = 'none';
-          infoCard.style.display = 'block';
-          bottomContainer.style.display = 'none';
-          equalizerBar.style.display = 'none';
-        } else if (currentTime >= 60) {
-          hideAllOverlayVideos();
-          videoOverlayContainer.style.display = 'none';
-          audioStoryCard.style.display = 'none';
-          infoCard.style.display = 'none';
-          bottomContainer.style.display = 'flex';
-          equalizerBar.style.display = 'flex';
-        } else {
-          infoCard.style.display = 'none';
-          bottomContainer.style.display = 'flex';
-          equalizerBar.style.display = 'none';
-          show2DVideo(videoPappous);
-        }
-        if (userPausedMedia !== videoPappous && videoPappous.paused) {
-          ensureMediaLoadedAndPlay(videoPappous);
-        }
-      }
-
-      function updatePoulosState() {
-        if (activeMedia !== videoPoulos || videoPoulos.ended) return;
-        infoCard.style.display = 'none';
-        equalizerBar.style.display = 'none';
-        bottomContainer.style.display = 'flex';
-        show2DVideo(videoPoulos);
-        if (userPausedMedia !== videoPoulos && videoPoulos.paused) {
-          ensureMediaLoadedAndPlay(videoPoulos);
-        }
-      }
-
-      function updateFiliaState() {
-        if (activeMedia !== videoFilia || videoFilia.ended) return;
-        const currentTime = videoFilia.currentTime;
-        if (currentTime >= 81) {
-          hideAllOverlayVideos();
-          videoOverlayContainer.style.display = 'none';
-          audioStoryCard.style.display = 'none';
-          infoCard.style.display = 'none';
-          equalizerBar.style.display = 'flex';
-          bottomContainer.style.display = 'flex';
-        } else {
-          equalizerBar.style.display = 'none';
-          infoCard.style.display = 'none';
-          bottomContainer.style.display = 'flex';
-          show2DVideo(videoFilia);
-        }
-        if (userPausedMedia !== videoFilia && videoFilia.paused) {
-          ensureMediaLoadedAndPlay(videoFilia);
-        }
-      }
-
-      function updateRaptomixaniState() {
-        if (activeMedia !== videoRaptomixani || videoRaptomixani.ended) return;
-        infoCard.style.display = 'none';
-        equalizerBar.style.display = 'none';
-        bottomContainer.style.display = 'flex';
-        show2DVideo(videoRaptomixani);
-        if (userPausedMedia !== videoRaptomixani && videoRaptomixani.paused) {
-          ensureMediaLoadedAndPlay(videoRaptomixani);
-        }
-      }
-
-      videoPappous.addEventListener('timeupdate', updatePappousState);
-      videoGamos.addEventListener('timeupdate', updateGamosState);
-      videoFilia.addEventListener('timeupdate', updateFiliaState);
-
-      pausePlayBtn.addEventListener('click', () => {
-        if (!activeMedia) return;
-        if (activeMedia === videoSmirni && !isLandscapeMode() && !smirniVirtualActive) {
-          syncSmirniOrientationState();
-          return;
-        }
-        if (activeMedia.paused) {
-          userPausedMedia = null;
-          ensureMediaLoadedAndPlay(activeMedia);
-          pausePlayBtn.textContent = '❚❚';
-        } else {
-          userPausedMedia = activeMedia;
-          activeMedia.pause();
-          pausePlayBtn.textContent = '▶';
-        }
-      });
-
-      closeActiveBtn.addEventListener('click', () => {
-        returnToScanState(activeMedia);
-      });
-
-      bottomTray.addEventListener('click', () => { exhibitsModal.style.display = 'flex'; });
-      modalCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); exhibitsModal.style.display = 'none'; });
-
-      startBtn.addEventListener('click', () => {
-        welcomeScreen.style.display = 'none';
-        scanReticle.style.display = 'block';
-        scanText.style.display = 'block';
-        bottomContainer.style.display = 'flex';
-        cameraStartedAt = Date.now();
-
-        if (videoRaptomixani.readyState === 0) {
-          videoRaptomixani.load();
-        }
-
-        if (sceneEl.systems['mindar-image-system']) {
-          sceneEl.systems['mindar-image-system'].start();
-        }
-      });
-
-      targetNeaZoi.addEventListener('targetFound', scheduleNeaZoi);
-      targetNeaZoi.addEventListener('targetLost', clearNeaZoiTimer);
-
-      targetGamos.addEventListener('targetFound', () => handleVideoTargetDetected(videoGamos, 1, updateGamosState));
-      targetSmirni.addEventListener('targetFound', () => handleVideoTargetDetected(videoSmirni, 2, updateSmirniState));
-      targetPappous.addEventListener('targetFound', () => handleVideoTargetDetected(videoPappous, 3, updatePappousState));
-      targetPoulos.addEventListener('targetFound', () => handleVideoTargetDetected(videoPoulos, 4, updatePoulosState));
-      targetFilia.addEventListener('targetFound', () => handleVideoTargetDetected(videoFilia, 5, updateFiliaState));
-      targetRaptomixani.addEventListener('targetFound', () => handleVideoTargetDetected(videoRaptomixani, 6, updateRaptomixaniState));
-
-      function markExhibitAsVisited(index) {
-        const boxItem = document.getElementById(`box-${index}`);
-        if (boxItem && !boxItem.classList.contains('visited')) {
-          boxItem.classList.add('visited');
-          visitedTotal++;
-          visitedCountEl.textContent = visitedTotal;
-        }
-      }
-
-      allMediaElements.forEach(mediaEl => {
-        mediaEl.addEventListener('ended', () => {
-          if (activeMedia === mediaEl) {
-            returnToScanState(mediaEl);
-          }
-        });
-      });
-    </script>
-  </body>
-</html>
+        if (active
