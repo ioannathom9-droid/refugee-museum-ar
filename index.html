@@ -115,11 +115,66 @@
         object-fit: contain;
       }
 
+      /* Εικονική περιστροφή 90° (fallback για κλειδωμένο portrait) */
+      #videoOverlayContainer.smirni-virtual-fullscreen {
+        top: 50%;
+        left: 50%;
+        width: 100dvh;
+        height: 100vw;
+        max-width: none;
+        max-height: none;
+        transform: translate(-50%, -50%) rotate(90deg);
+        border: none;
+        border-radius: 0;
+        z-index: 25000;
+        background-color: #000;
+      }
+      #videoOverlayContainer.smirni-virtual-fullscreen video {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        object-fit: contain;
+      }
+
+      #smirniRotatedControls {
+        position: fixed;
+        top: 50%;
+        right: 14px;
+        transform: translateY(-50%) rotate(90deg);
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 26000;
+      }
+      body.smirni-virtual-active #smirniRotatedControls {
+        display: flex;
+      }
+      #smirniRotatedControls button {
+        background-color: rgba(154, 43, 39, 0.92);
+        color: #fff;
+        border: 2px solid #C49B55;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+      }
+
       /* Απόκρυψη κουμπιών και συλλογής όσο παίζει η Σμύρνη σε πλήρη οθόνη */
       body.smirni-clean-fullscreen #bottomContainer,
       body.smirni-clean-fullscreen #scanReticle,
       body.smirni-clean-fullscreen #scanText,
-      body.smirni-clean-fullscreen #rotatePrompt {
+      body.smirni-clean-fullscreen #rotatePrompt,
+      body.smirni-virtual-active #bottomContainer,
+      body.smirni-virtual-active #scanReticle,
+      body.smirni-virtual-active #scanText,
+      body.smirni-virtual-active #rotatePrompt {
         display: none !important;
       }
 
@@ -161,6 +216,17 @@
         0%, 100% { transform: rotate(0deg); }
         50% { transform: rotate(-90deg); }
       }
+      #rotateSmirniBtn {
+        margin-top: 4px;
+        background-color: #9A2B27;
+        color: #fff;
+        border: 1.5px solid #C49B55;
+        border-radius: 22px;
+        padding: 11px 18px;
+        font-size: 14.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
 
       /* Κάρτα Ακρόασης για Ηχητικά Εκθέματα (Νέα Ζωή) */
       #audioStoryCard {
@@ -185,43 +251,14 @@
         box-sizing: border-box;
       }
 
-      .audio-eyebrow {
-        font-size: 11.5px;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        color: #E5C158;
-        font-weight: bold;
-      }
-
-      .audio-title {
-        margin: 0;
-        font-size: 20px;
-        color: #fff;
-      }
-
-      .audio-prompt {
-        margin: 0;
-        font-size: 15px;
-        line-height: 1.55;
-        color: #E2DCD6;
-        font-style: italic;
-      }
-
+      .audio-title { margin: 0; font-size: 20px; color: #fff; }
+      .audio-prompt { margin: 0; font-size: 15px; line-height: 1.55; color: #E2DCD6; font-style: italic; }
       .audio-card-eq {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        background-color: rgba(25, 20, 18, 0.75);
-        padding: 10px 18px;
-        border-radius: 16px;
-        border: 1px solid rgba(196, 155, 85, 0.45);
+        display: flex; align-items: center; gap: 10px;
+        background-color: rgba(25, 20, 18, 0.75); padding: 10px 18px;
+        border-radius: 16px; border: 1px solid rgba(196, 155, 85, 0.45);
       }
-
-      .audio-card-eq span.eq-label {
-        font-size: 12.5px;
-        color: #EEDDBB;
-        font-weight: 500;
-      }
+      .audio-card-eq span.eq-label { font-size: 12.5px; color: #EEDDBB; font-weight: 500; }
 
       /* Μεγάλο κεντρικό μήνυμα για τα κειμήλια */
       #infoCard {
@@ -238,7 +275,6 @@
         position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
         display: none; align-items: center; gap: 10px; z-index: 9999;
       }
-
       #pausePlayBtn, #closeActiveBtn {
         background-color: #9A2B27; color: white; border: 2px solid #C49B55; border-radius: 50%;
         width: 52px; height: 52px; font-size: 20px; font-weight: bold; cursor: pointer;
@@ -246,11 +282,8 @@
         box-shadow: 0 4px 15px rgba(0,0,0,0.5), 0 0 10px rgba(196,155,85,0.4);
         flex-shrink: 0;
       }
-
       body.has-active-media #pausePlayBtn,
-      body.has-active-media #closeActiveBtn {
-        display: flex;
-      }
+      body.has-active-media #closeActiveBtn { display: flex; }
 
       #bottomTray {
         background-color: rgba(35, 28, 26, 0.96); padding: 14px 26px;
@@ -258,9 +291,7 @@
         border: 2.5px solid #E5C158; cursor: pointer;
         box-shadow: 0 6px 20px rgba(0,0,0,0.5), 0 0 12px rgba(229,193,88,0.4);
       }
-      .tray-info-text {
-        color: #FFFFFF; font-size: 16px; font-weight: bold; letter-spacing: 0.4px; white-space: nowrap;
-      }
+      .tray-info-text { color: #FFFFFF; font-size: 16px; font-weight: bold; letter-spacing: 0.4px; white-space: nowrap; }
 
       /* Equalizer Bar */
       #equalizerBar {
@@ -270,9 +301,7 @@
         z-index: 9999; border: 1.5px solid #C49B55;
         box-shadow: 0 6px 22px rgba(0,0,0,0.65);
       }
-      .equalizer {
-        display: flex; align-items: flex-end; gap: 4px; height: 18px;
-      }
+      .equalizer { display: flex; align-items: flex-end; gap: 4px; height: 18px; }
       .equalizer span {
         width: 4px; background-color: #C49B55; border-radius: 2px;
         animation: bounce 0.8s infinite ease-in-out alternate;
@@ -281,10 +310,7 @@
       .equalizer span:nth-child(3) { animation-delay: 0.4s; }
       .equalizer span:nth-child(4) { animation-delay: 0.1s; }
       .equalizer span:nth-child(5) { animation-delay: 0.3s; }
-      @keyframes bounce {
-        0% { height: 4px; }
-        100% { height: 18px; }
-      }
+      @keyframes bounce { 0% { height: 4px; } 100% { height: 18px; } }
 
       /* MODAL (3-1-3) */
       #exhibitsModal {
@@ -303,13 +329,9 @@
         background-color: #9A2B27; color: white; border: none; border-radius: 12px;
         padding: 6px 14px; font-size: 13px; font-weight: bold; cursor: pointer;
       }
-
-      .modal-custom-layout {
-        display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; margin: auto 0; padding: 10px 0;
-      }
+      .modal-custom-layout { display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; margin: auto 0; padding: 10px 0; }
       .modal-row-3 { display: flex; justify-content: center; gap: 18px; width: 100%; }
       .modal-row-1 { display: flex; justify-content: center; width: 100%; }
-
       .modal-box {
         width: 102px; height: 102px; background-color: #2D2321; border: 2px solid #5A4842;
         border-radius: 18px; overflow: hidden; opacity: 0.35; transition: all 0.3s ease;
@@ -318,8 +340,7 @@
       .modal-box img { width: 100%; height: 100%; object-fit: cover; }
       .modal-box.visited {
         opacity: 1; border: 3px solid #E5C158;
-        box-shadow: 0 0 18px rgba(229,193,88,0.9);
-        transform: scale(1.04);
+        box-shadow: 0 0 18px rgba(229,193,88,0.9); transform: scale(1.04);
       }
 
       #scanReticle {
@@ -368,7 +389,7 @@
           <div class="feature-icon">🔲</div>
           <div class="feature-text">
             <h3>Ελεύθερη Περιήγηση</h3>
-            <p>Ανακαλύψτε 7 φυσικά εκθέματα, με όποια σειρά θέλετε.</p>
+            <p>Ανακαλύψτε 7 φυσικά εκθέματα (η «Σμύρνη» σε 16:9 οριζόντια).</p>
           </div>
         </div>
       </div>
@@ -387,6 +408,13 @@
     <div id="rotatePrompt">
       <span class="rotate-icon">⟳</span>
       <span>Γυρίστε το κινητό οριζόντια<br>για καλύτερη προβολή</span>
+      <button id="rotateSmirniBtn" type="button">Προβολή με περιστροφή 90°</button>
+    </div>
+
+    <!-- Κουμπιά ελέγχου στην εικονική περιστροφή -->
+    <div id="smirniRotatedControls">
+      <button id="smirniRotPauseBtn" type="button" title="Παύση / Συνέχεια">❚❚</button>
+      <button id="smirniRotCloseBtn" type="button" title="Κλείσιμο">✕</button>
     </div>
 
     <!-- Ηχητικό έκθεμα: Νέα Ζωή -->
@@ -485,6 +513,9 @@
       const startBtn = document.getElementById('startBtn');
       const videoOverlayContainer = document.getElementById('videoOverlayContainer');
       const rotatePrompt = document.getElementById('rotatePrompt');
+      const rotateSmirniBtn = document.getElementById('rotateSmirniBtn');
+      const smirniRotPauseBtn = document.getElementById('smirniRotPauseBtn');
+      const smirniRotCloseBtn = document.getElementById('smirniRotCloseBtn');
       const audioStoryCard = document.getElementById('audioStoryCard');
       const infoCard = document.getElementById('infoCard');
       const bottomContainer = document.getElementById('bottomContainer');
@@ -519,22 +550,16 @@
 
       const targetNeaZoi = document.querySelector('#target-neazoi');
       const audioNeaZoi = document.querySelector('#audioNeaZoi');
-
       const targetGamos = document.querySelector('#target-gamos');
       const videoGamos = document.querySelector('#videoGamos');
-
       const targetSmirni = document.querySelector('#target-smirni');
       const videoSmirni = document.querySelector('#videoSmirni');
-
       const targetPoulos = document.querySelector('#target-poulos');
       const videoPoulos = document.querySelector('#videoPoulos');
-
       const targetPappous = document.querySelector('#target-pappous');
       const videoPappous = document.querySelector('#videoPappous');
-
       const targetFilia = document.querySelector('#target-filia');
       const videoFilia = document.querySelector('#videoFilia');
-
       const targetRaptomixani = document.querySelector('#target-raptomixani');
       const videoRaptomixani = document.querySelector('#videoRaptomixani');
 
@@ -545,6 +570,7 @@
       let cameraStartedAt = 0;
       let neaZoiTimer = null;
       let userPausedMedia = null;
+      let smirniVirtualLandscape = false;
 
       function setActiveMediaState(mediaEl) {
         activeMedia = mediaEl;
@@ -557,7 +583,9 @@
 
       function clearSmirniFullscreenMode() {
         videoOverlayContainer.classList.remove('smirni-auto-fullscreen');
+        videoOverlayContainer.classList.remove('smirni-virtual-fullscreen');
         document.body.classList.remove('smirni-clean-fullscreen');
+        document.body.classList.remove('smirni-virtual-active');
       }
 
       function syncSmirniOrientationState() {
@@ -570,7 +598,9 @@
         }
 
         if (isLandscapeMode()) {
+          smirniVirtualLandscape = false;
           rotatePrompt.style.display = 'none';
+          clearSmirniFullscreenMode();
           videoOverlayContainer.classList.add('smirni-auto-fullscreen');
           document.body.classList.add('smirni-clean-fullscreen');
           videoSmirni.style.display = 'block';
@@ -579,6 +609,19 @@
             ensureMediaLoadedAndPlay(videoSmirni);
           }
           pausePlayBtn.textContent = videoSmirni.paused ? '▶' : '❚❚';
+        } else if (smirniVirtualLandscape) {
+          rotatePrompt.style.display = 'none';
+          clearSmirniFullscreenMode();
+          videoOverlayContainer.classList.add('smirni-virtual-fullscreen');
+          document.body.classList.add('smirni-virtual-active');
+          videoSmirni.style.display = 'block';
+          videoOverlayContainer.style.display = 'block';
+          if (userPausedMedia !== videoSmirni && videoSmirni.paused) {
+            ensureMediaLoadedAndPlay(videoSmirni);
+          }
+          const icon = videoSmirni.paused ? '▶' : '❚❚';
+          smirniRotPauseBtn.textContent = icon;
+          pausePlayBtn.textContent = icon;
         } else {
           clearSmirniFullscreenMode();
           videoSmirni.pause();
@@ -589,6 +632,28 @@
           pausePlayBtn.textContent = '▶';
         }
       }
+
+      rotateSmirniBtn.addEventListener('click', () => {
+        smirniVirtualLandscape = true;
+        userPausedMedia = null;
+        syncSmirniOrientationState();
+      });
+
+      smirniRotPauseBtn.addEventListener('click', () => {
+        if (videoSmirni.paused) {
+          userPausedMedia = null;
+          ensureMediaLoadedAndPlay(videoSmirni);
+          smirniRotPauseBtn.textContent = '❚❚';
+        } else {
+          userPausedMedia = videoSmirni;
+          videoSmirni.pause();
+          smirniRotPauseBtn.textContent = '▶';
+        }
+      });
+
+      smirniRotCloseBtn.addEventListener('click', () => {
+        returnToScanState(videoSmirni);
+      });
 
       window.addEventListener('resize', syncSmirniOrientationState);
       window.addEventListener('orientationchange', () => {
@@ -640,6 +705,7 @@
       function returnToScanState(finishedMedia) {
         clearNeaZoiTimer();
         userPausedMedia = null;
+        smirniVirtualLandscape = false;
         if (finishedMedia) {
           finishedMedia.pause();
           finishedMedia.currentTime = 0;
@@ -658,6 +724,7 @@
         equalizerBar.style.display = 'none';
         bottomContainer.style.display = 'flex';
         pausePlayBtn.textContent = '❚❚';
+        smirniRotPauseBtn.textContent = '❚❚';
 
         setActiveMediaState(null);
         activeStartedAt = 0;
@@ -727,7 +794,6 @@
       function updateGamosState() {
         if (activeMedia !== videoGamos || videoGamos.ended) return;
         const currentTime = videoGamos.currentTime;
-
         if (currentTime >= 73) {
           hideAllOverlayVideos();
           videoOverlayContainer.style.display = 'none';
@@ -757,7 +823,6 @@
       function updatePappousState() {
         if (activeMedia !== videoPappous || videoPappous.ended) return;
         const currentTime = videoPappous.currentTime;
-
         if (currentTime >= 53 && currentTime < 60) {
           hideAllOverlayVideos();
           videoOverlayContainer.style.display = 'none';
@@ -797,7 +862,6 @@
       function updateFiliaState() {
         if (activeMedia !== videoFilia || videoFilia.ended) return;
         const currentTime = videoFilia.currentTime;
-
         if (currentTime >= 81) {
           hideAllOverlayVideos();
           videoOverlayContainer.style.display = 'none';
@@ -833,7 +897,7 @@
 
       pausePlayBtn.addEventListener('click', () => {
         if (!activeMedia) return;
-        if (activeMedia === videoSmirni && !isLandscapeMode()) {
+        if (activeMedia === videoSmirni && !isLandscapeMode() && !smirniVirtualLandscape) {
           syncSmirniOrientationState();
           return;
         }
@@ -871,45 +935,15 @@
         }
       });
 
-      // 0: Νέα Ζωή
       targetNeaZoi.addEventListener('targetFound', scheduleNeaZoi);
       targetNeaZoi.addEventListener('targetLost', clearNeaZoiTimer);
 
-      // 1: Γάμος
-      targetGamos.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoGamos, 1, updateGamosState);
-      });
-      targetGamos.addEventListener('targetLost', () => {});
-
-      // 2: Σμύρνη
-      targetSmirni.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoSmirni, 2, updateSmirniState);
-      });
-      targetSmirni.addEventListener('targetLost', () => {});
-
-      // 3: Παππούς
-      targetPappous.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoPappous, 3, updatePappousState);
-      });
-      targetPappous.addEventListener('targetLost', () => {});
-
-      // 4: Πούλος
-      targetPoulos.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoPoulos, 4, updatePoulosState);
-      });
-      targetPoulos.addEventListener('targetLost', () => {});
-
-      // 5: Φιλία
-      targetFilia.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoFilia, 5, updateFiliaState);
-      });
-      targetFilia.addEventListener('targetLost', () => {});
-
-      // 6: Ραπτομηχανή
-      targetRaptomixani.addEventListener('targetFound', () => {
-        handleVideoTargetDetected(videoRaptomixani, 6, updateRaptomixaniState);
-      });
-      targetRaptomixani.addEventListener('targetLost', () => {});
+      targetGamos.addEventListener('targetFound', () => handleVideoTargetDetected(videoGamos, 1, updateGamosState));
+      targetSmirni.addEventListener('targetFound', () => handleVideoTargetDetected(videoSmirni, 2, updateSmirniState));
+      targetPappous.addEventListener('targetFound', () => handleVideoTargetDetected(videoPappous, 3, updatePappousState));
+      targetPoulos.addEventListener('targetFound', () => handleVideoTargetDetected(videoPoulos, 4, updatePoulosState));
+      targetFilia.addEventListener('targetFound', () => handleVideoTargetDetected(videoFilia, 5, updateFiliaState));
+      targetRaptomixani.addEventListener('targetFound', () => handleVideoTargetDetected(videoRaptomixani, 6, updateRaptomixaniState));
 
       function markExhibitAsVisited(index) {
         const boxItem = document.getElementById(`box-${index}`);
