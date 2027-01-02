@@ -133,6 +133,13 @@
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9); width: 90vw; max-width: 410px;
         min-height: 175px; text-align: center; line-height: 1.45; box-sizing: border-box;
       }
+      /* Οριζόντια παρουσίαση της κάρτας αν μείνει ορατή σε landscape */
+      #rotatePrompt.landscape-card {
+        width: 78dvh;
+        max-width: 520px;
+        min-height: 160px;
+        transform: translate(-50%, -50%) rotate(-90deg);
+      }
       .rotate-icon {
         display: inline-block; font-size: 38px; color: #E5C158; flex-shrink: 0;
         animation: tiltPhone 1.6s infinite ease-in-out;
@@ -482,6 +489,10 @@
       }
 
       function isLandscapeMode() {
+        const orientationType = screen.orientation && screen.orientation.type;
+        if (orientationType && orientationType.startsWith('landscape')) {
+          return true;
+        }
         return window.innerWidth > window.innerHeight;
       }
 
@@ -491,6 +502,7 @@
           smirniPromptTimer = null;
         }
         rotatePrompt.classList.remove('show-virtual-btn');
+        rotatePrompt.classList.remove('landscape-card');
       }
 
       function hideVirtualHud() {
@@ -528,7 +540,9 @@
           return;
         }
 
-        if (isLandscapeMode()) {
+        const landscape = isLandscapeMode();
+
+        if (landscape) {
           resetRotatePromptState();
           smirniVirtualActive = false;
           rotatePrompt.style.display = 'none';
@@ -559,6 +573,7 @@
           videoOverlayContainer.style.display = 'none';
           videoSmirni.style.display = 'none';
           bottomContainer.style.display = 'flex';
+          rotatePrompt.classList.toggle('landscape-card', window.innerWidth > window.innerHeight);
           rotatePrompt.style.display = 'flex';
           pausePlayBtn.textContent = '▶';
 
@@ -566,6 +581,7 @@
             smirniPromptTimer = setTimeout(() => {
               smirniPromptTimer = null;
               if (activeMedia === videoSmirni && !videoSmirni.ended && !isLandscapeMode() && !smirniVirtualActive) {
+                rotatePrompt.classList.toggle('landscape-card', window.innerWidth > window.innerHeight);
                 rotatePrompt.classList.add('show-virtual-btn');
               }
             }, 2500);
